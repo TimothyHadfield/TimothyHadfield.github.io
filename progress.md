@@ -1,7 +1,7 @@
 # Game hub: progress
 
 ## START HERE
-Read `CLAUDE.md`, then this file. Last updated 2026-10-16.
+Read `CLAUDE.md`, then this file. Last updated 2026-11-30.
 
 ## Goal right now
 Keep the hub's links to every game working. No feature work is open.
@@ -9,26 +9,33 @@ Keep the hub's links to every game working. No feature work is open.
 ## Status
 | Area | State |
 |---|---|
-| Landing page (`index.html`) | Live, 7 game cards, all links 200 (2026-10-16) |
-| README showcase | Done (screenshots + table) |
-| Tests | None (static page); verified with phone-view |
-| Site icon (2026-10-17) | `icon.svg` (blue die on dark) + `apple-touch-icon.png` 180 px, linked in `index.html`; replaced the emoji data-URI favicon |
+| Landing page (`index.html`) | Live, 33 game cards in 5 categories |
+| Search (2026-11-06) | Filters cards by title, text, tags and `data-k` keywords |
+| Favorites (2026-11-30) | Tim: "allow the user to favorite specific games so they show up at the top every time and you can quickly find them." A star on every card (44 px, top right); starred games move into a "Favorites" section above the categories, in the order starred, and go back to their own place when unstarred; saved per browser (localStorage `hub:favorites:v1`); search covers favorites; cards slide to their new places (off under reduced motion) |
+| README showcase | Old (screenshots from the 7-card page; not updated for search, favorites or the new games) |
+| Tests | None (static page); verified with phone-view (steps in CLAUDE.md) |
+| Site icon (2026-10-17) | `icon.svg` (blue die on dark) + `apple-touch-icon.png` 180 px |
 
 ## Authorized next steps
 None.
+
+## Open for Tim (told to him 2026-11-30)
+- Favorites choices he didn't specify: an outline star that fills gold; the section is called "Favorites"; a starred game leaves its category (it is not shown twice); order = the order starred; saved on that device only (his phone and laptop keep separate lists; syncing would need accounts).
 
 ## Standing instructions
 - None recorded from Tim specific to this repo. Global rules in `~/.claude/CLAUDE.md` apply.
 
 ## Traps
 - This is the root Pages site; every other project lives at `/<repo>/` under it. See CLAUDE.md.
+- Favorites are keyed by the card's `href`. Changing a game's link drops it from people's favorites (the old link stays in their list and is ignored).
 
 ## Decisions
+- 2026-11-30: Favorites in localStorage, not an account: the hub has no backend, and $0.
 - 2026-10-16: Bug sweep (claude/sweep-1016). No defects found; links, console, overflow
   checked at 393px and 1440px. Handoff files (CLAUDE.md, progress.md) added.
 
 ## NOT verified
-- Real iPhone rendering (only WebKit simulation).
+- Real iPhone rendering (only WebKit simulation), including the star's tap feel.
 
 ## Rejected / parked
 - (none)

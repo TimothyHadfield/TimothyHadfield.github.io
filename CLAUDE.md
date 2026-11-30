@@ -8,8 +8,11 @@ Local checkout: `OneDrive\Desktop\my-website\Code Projects\Board and Card Games\
 (the folder name is "Hub", the repo is `TimothyHadfield.github.io`).
 
 ## File map
-- `index.html`: the whole site. Inline `<style>` (CSS tokens on `:root`, dark only), no JS,
-  no external requests. One `<a class="card">` per game inside `<main class="grid">`.
+- `index.html`: the whole site. Inline `<style>` (CSS tokens on `:root`, dark only), one inline
+  script (search + favorites), no external requests. One `<a class="card">` per game inside a
+  `<section class="grid">` per category. The script wraps each card in a `.cell` and adds a star
+  button; starred games move into `#fav-grid` ("Favorites") at the top. Favorites are saved in the
+  visitor's browser only: localStorage `hub:favorites:v1` = array of card links (no accounts).
 - `README.md`: GitHub showcase (screenshots + table of games with repo and live links).
 - `docs/screenshots/desktop.png`, `phone.png`: images used only by the README.
 - `progress.md`: handoff notes (state, traps, decisions).
@@ -27,6 +30,11 @@ bank-ai-trainer, venture-lab. All 7 live URLs and 7 GitHub repo URLs returned 20
 No test suite (one static page, no JS). Verify with phone-view:
 - `node ~/.claude/tools/phone-view.mjs http://localhost:8113/ --out shot.png` (+ `--desktop`)
 - Check: no console errors, no horizontal overflow at 393px, every card link resolves.
+- Favorites check (seen failing on the page before the feature, 2026-11-30): with phone-view,
+  `--do "click:#fav-grid ~ .grid .cell:nth-child(3) .fav"` then `--eval` that `#fav-grid` holds
+  that game, `#fav-title` is shown, and `localStorage['hub:favorites:v1']` holds its link; and a
+  load with `--local 'hub:favorites:v1=["https://timothyhadfield.github.io/risk/"]'` shows
+  Favorites first. Unstarring must put the card back in its own place.
 - Link check: HEAD request each `https://timothyhadfield.github.io/<repo>/` and
   `https://github.com/TimothyHadfield/<repo>`; expect 200.
 

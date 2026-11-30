@@ -82,8 +82,8 @@
     font-weight: 600;
   }
 
-  main > .section-title:first-child,
-  main > .no-match + .section-title { margin-top: 0; }
+  main > .no-match + .section-title,
+  main > #fav-grid[hidden] + .section-title { margin-top: 0; }
 
   .grid {
     display: grid;
@@ -157,6 +157,37 @@
 
   .card:hover .go { text-decoration: underline; }
 
+  /* ---------- favorites ---------- */
+  /* Tim, 2026-11-30: "allow the user to favorite specific games so they show up at the top
+     every time and you can quickly find them." The script wraps each card in a .cell and
+     adds the star; starred games move into the Favorites grid at the top. */
+
+  .cell { position: relative; display: flex; }
+  .cell > .card { flex: 1; min-width: 0; }
+
+  .fav {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .16s ease, transform .16s ease;
+  }
+  .fav:hover { color: var(--text); }
+  .fav:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(110,168,254,.45); }
+  .fav[aria-pressed="true"] { color: var(--accent-warm); }
+  .fav[aria-pressed="true"] path { fill: currentColor; }
+  .card:hover + .fav,
+  .card:focus-visible + .fav { transform: translateY(-3px); }
+
   /* ---------- search ---------- */
 
   .search {
@@ -191,8 +222,9 @@
   footer a:hover { text-decoration: underline; }
 
   @media (prefers-reduced-motion: reduce) {
-    .card { transition: none; }
+    .card, .fav { transition: none; }
     .card:hover { transform: none; }
+    .card:hover + .fav, .card:focus-visible + .fav { transform: none; }
   }
 </style>
 </head>
@@ -212,6 +244,9 @@
 
   <main>
   <p class="no-match" id="no-match">No games match.</p>
+
+  <h2 class="section-title" id="fav-title" hidden>Favorites</h2>
+  <section class="grid" id="fav-grid" hidden></section>
 
   <h2 class="section-title">Card games</h2>
   <section class="grid">
@@ -716,27 +751,125 @@
 </div>
 <script>
   // Search games (Tim, 2026-11-06): filters cards by title, text, tags and extra keywords (data-k)
+  //
+  // Favorites (Tim, 2026-11-30): "allow the user to favorite specific games so they show up at
+  // the top every time and you can quickly find them." Each card gets a star. Starred games move
+  // into a Favorites section above the others, in the order they were starred, and go back to
+  // their own place when unstarred. The list is kept in this browser only (no accounts):
+  // localStorage 'hub:favorites:v1' = an array of the cards' links.
   (function () {
+    var KEY = 'hub:favorites:v1';
     var box = document.getElementById('search');
     var none = document.getElementById('no-match');
-    var cards = [].slice.call(document.querySelectorAll('main .card'));
+    var favGrid = document.getElementById('fav-grid');
     var norm = function (s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
-    var text = cards.map(function (c) { return norm(c.textContent + ' ' + (c.dataset.k || '')); });
-    box.addEventListener('input', function () {
+    var STAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+
+    var read = function () {
+      try {
+        var v = JSON.parse(localStorage.getItem(KEY) || '[]');
+        return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : [];
+      } catch (e) { return []; }
+    };
+    var write = function (list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
+    var favs = read();
+    var isFav = function (c) { return favs.indexOf(c.id) >= 0; };
+
+    // One cell per card, in page order: the card, its star, and the section it belongs to.
+    var byId = {};
+    var cells = [].slice.call(document.querySelectorAll('main .card')).map(function (card) {
+      var el = document.createElement('div');
+      el.className = 'cell';
+      var home = card.parentNode;
+      home.insertBefore(el, card);
+      el.appendChild(card);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fav';
+      btn.innerHTML = STAR;
+      el.appendChild(btn);
+      var cell = {
+        el: el, btn: btn, home: home, id: card.getAttribute('href'),
+        name: card.querySelector('h2').textContent.trim(),
+        text: norm(card.textContent + ' ' + (card.dataset.k || ''))
+      };
+      byId[cell.id] = cell;
+      btn.addEventListener('click', function () { toggle(cell); });
+      return cell;
+    });
+
+    // Favorites first, in the order they were starred; the rest back in their own sections.
+    function place() {
+      favs.forEach(function (id) { if (byId[id]) favGrid.appendChild(byId[id].el); });
+      cells.forEach(function (c) {
+        var on = isFav(c);
+        if (!on) c.home.appendChild(c.el);
+        c.btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        c.btn.setAttribute('aria-label', (on ? 'Remove favorite: ' : 'Favorite: ') + c.name);
+        c.btn.title = on ? 'Remove favorite' : 'Favorite';
+      });
+    }
+
+    // Search, and hiding any section (Favorites included) that has nothing to show.
+    function filter() {
       var words = norm(box.value).split(' ').filter(Boolean);
       var shown = 0;
-      cards.forEach(function (c, i) {
-        var ok = words.every(function (w) { return text[i].indexOf(w) >= 0; });
-        c.hidden = !ok; if (ok) shown++;
+      cells.forEach(function (c) {
+        var ok = words.every(function (w) { return c.text.indexOf(w) >= 0; });
+        c.el.hidden = !ok; if (ok) shown++;
       });
       document.querySelectorAll('main .grid').forEach(function (g) {
-        var any = g.querySelector('.card:not([hidden])');
+        var any = g.querySelector('.cell:not([hidden])');
         g.hidden = !any;
         var t = g.previousElementSibling;
         if (t && t.classList.contains('section-title')) t.hidden = !any;
       });
       none.style.display = shown ? 'none' : 'block';
-    });
+    }
+
+    // Cards slide to their new places instead of jumping.
+    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function spots() {
+      return cells.map(function (c) { return c.el.hidden ? null : c.el.getBoundingClientRect(); });
+    }
+    function slide(before) {
+      if (calm) return;
+      var moved = [];
+      cells.forEach(function (c, i) {
+        if (!before[i] || c.el.hidden) return;
+        var now = c.el.getBoundingClientRect();
+        var dx = before[i].left - now.left, dy = before[i].top - now.top;
+        if (!dx && !dy) return;
+        c.el.style.transition = 'none';
+        c.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        moved.push(c.el);
+      });
+      if (!moved.length) return;
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          moved.forEach(function (el) {
+            el.style.transition = 'transform .28s ease';
+            el.style.transform = '';
+          });
+          setTimeout(function () { moved.forEach(function (el) { el.style.transition = ''; }); }, 320);
+        });
+      });
+    }
+
+    function toggle(c) {
+      var before = spots();
+      var i = favs.indexOf(c.id);
+      if (i >= 0) favs.splice(i, 1); else favs.push(c.id);
+      write(favs);
+      place();
+      filter();
+      slide(before);
+      try { c.btn.focus({ preventScroll: true }); } catch (e) {}
+    }
+
+    box.addEventListener('input', filter);
+    place();
+    filter();
   })();
 </script>
 </body>
