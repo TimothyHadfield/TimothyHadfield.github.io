@@ -1,6 +1,6 @@
 # Board & card games
 
-31 board and card games and table companions, each its own web app. Play against computers or with friends online, with live odds, hints, sounds and real-table looks, on phone or laptop. Click a picture to play.
+33 board and card games and table companions, each its own web app. Play against computers or with friends online, with live odds, hints, sounds and real-table looks, on phone or laptop. Click a picture to play.
 
 **[▶ Open the game hub](https://timothyhadfield.github.io/)** · works on phone and laptop
 

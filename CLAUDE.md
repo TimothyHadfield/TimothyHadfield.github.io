@@ -18,16 +18,16 @@ Local checkout: `OneDrive\Desktop\my-website\Code Projects\Board and Card Games\
 - `progress.md`: handoff notes (state, traps, decisions).
 
 ## Games linked (each is its own repo + Pages site at `/<repo>/`)
-secret-hitler-companion, wavelength, cribbage, catan-statistics, bank-evolution,
-bank-ai-trainer, venture-lab. All 7 live URLs and 7 GitHub repo URLs returned 200 on
-2026-10-16. A broken link to any of them counts as a bug in this repo.
+33 cards in five sections. All links and the README's returned 200, and card facts were checked
+against the live games, on 2026-12-01. A broken link counts as a bug in this repo.
 
 ## Run locally
 `python -m http.server 8113` from the repo root (use the background option), then
 `http://localhost:8113/`. No build step, no dependencies.
 
 ## Test
-No test suite (one static page, no JS). Verify with phone-view:
+`node tests/page.test.mjs http://localhost:8113/ [shots folder]` (WebKit, phone and laptop:
+favorites, search, section chips, layout). By hand, with phone-view:
 - `node ~/.claude/tools/phone-view.mjs http://localhost:8113/ --out shot.png` (+ `--desktop`)
 - Check: no console errors, no horizontal overflow at 393px, every card link resolves.
 - Favorites check (seen failing on the page before the feature, 2026-11-30): with phone-view,
