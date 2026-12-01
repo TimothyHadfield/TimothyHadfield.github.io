@@ -42,9 +42,7 @@
   /* ---------- header ---------- */
 
   header {
-    padding: 88px 0 12px;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: 48px;
+    padding: 48px 0 0;
   }
 
   .eyebrow {
@@ -65,7 +63,7 @@
   }
 
   .lede {
-    margin: 0 0 40px;
+    margin: 0 0 12px;
     max-width: 62ch;
     color: var(--muted);
     font-size: 18px;
@@ -74,7 +72,8 @@
   /* ---------- grid ---------- */
 
   .section-title {
-    margin: 48px 0 16px;
+    margin: 36px 0 14px;
+    scroll-margin-top: 80px;
     font-size: 13px;
     letter-spacing: .14em;
     text-transform: uppercase;
@@ -87,8 +86,8 @@
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 16px;
   }
 
   .card {
@@ -97,7 +96,7 @@
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 14px;
-    padding: 24px;
+    padding: 18px 20px;
     text-decoration: none;
     box-shadow: var(--shadow);
     transition: transform .16s ease, border-color .16s ease, background .16s ease;
@@ -114,22 +113,28 @@
   .card:focus-visible { box-shadow: 0 0 0 3px rgba(110,168,254,.45); }
 
   .icon {
-    font-size: 34px;
+    flex: none;
+    font-size: 28px;
     line-height: 1;
-    margin-bottom: 16px;
   }
 
   .card h2 {
-    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 32px;
+    margin: 0 36px 8px 0; /* room for the star */
+    line-height: 1.25;
     font-size: 19px;
     font-weight: 650;
     letter-spacing: -.01em;
   }
 
   .card p {
-    margin: 0 0 20px;
+    margin: 0 0 14px;
     color: var(--muted);
     font-size: 14.5px;
+    line-height: 1.5;
     flex: 1;
   }
 
@@ -167,8 +172,8 @@
 
   .fav {
     position: absolute;
-    top: 12px;
-    right: 12px;
+    top: 10px;
+    right: 8px;
     width: 44px;
     height: 44px;
     display: grid;
@@ -192,9 +197,9 @@
 
   .search {
     display: block;
-    width: 100%;
-    margin: 0 0 24px;
-    padding: 12px 16px;
+    flex: 1 1 260px;
+    min-width: 0;
+    padding: 10px 16px;
     font: inherit;
     font-size: 16px; /* 16px+ so iPhone Safari doesn't zoom in */
     color: var(--text);
@@ -207,6 +212,65 @@
   .search::placeholder { color: var(--muted); }
   .no-match { color: var(--muted); display: none; }
   [hidden] { display: none !important; }
+
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    margin-bottom: 24px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .jump { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .jump::-webkit-scrollbar { display: none; }
+  .jump a {
+    flex: none;
+    padding: 8px 14px;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--muted);
+    text-decoration: none;
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  .jump a:hover { color: var(--text); border-color: #3d4560; }
+  .jump a:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(110,168,254,.45); }
+
+  @media (max-width: 800px) {
+    .bar { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 0; margin-bottom: 20px; }
+    .bar .search { flex: none; }
+    .jump { margin: 0 -16px; padding: 0 16px; }
+    .section-title { scroll-margin-top: 124px; }
+  }
+
+  /* Phone: a compact list, so more than two games fit on the screen */
+  @media (max-width: 560px) {
+    .wrap { padding: 0 16px 64px; }
+    header { padding-top: 24px; }
+    .eyebrow { margin-bottom: 6px; }
+    h1 { margin-bottom: 10px; font-size: 30px; }
+    .lede { font-size: 15px; line-height: 1.45; }
+    .grid { gap: 10px; }
+    .card { padding: 12px 14px; }
+    .card h2 { margin-bottom: 4px; font-size: 18px; }
+    .icon { font-size: 24px; }
+    .card p {
+      margin-bottom: 0;
+      font-size: 14px;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+    .meta { display: none; }
+    .fav { top: 4px; right: 4px; }
+  }
 
   /* ---------- footer ---------- */
 
@@ -236,11 +300,21 @@
     <h1>Board &amp; Card Games</h1>
     <p class="lede">
       Companions, trackers and simulators I've built for games I actually play — each one
-      a self-contained web app you can open and use right now. Every project lives in its
-      own repository; the links below go straight to the live version.
+      a self-contained web app you can open and use right now.
     </p>
-    <input class="search" id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" enterkeyhint="search">
   </header>
+
+  <div class="bar">
+    <input class="search" id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" enterkeyhint="search">
+    <nav class="jump" aria-label="Sections">
+      <a href="#fav-title" hidden>Favorites</a>
+      <a href="#cards">Card</a>
+      <a href="#board">Board</a>
+      <a href="#classic">Classic</a>
+      <a href="#party">Party</a>
+      <a href="#dice">Dice &amp; AI</a>
+    </nav>
+  </div>
 
   <main>
   <p class="no-match" id="no-match">No games match.</p>
@@ -248,12 +322,11 @@
   <h2 class="section-title" id="fav-title" hidden>Favorites</h2>
   <section class="grid" id="fav-grid" hidden></section>
 
-  <h2 class="section-title">Card games</h2>
+  <h2 class="section-title" id="cards">Card games</h2>
   <section class="grid">
 
     <a class="card" href="https://timothyhadfield.github.io/dominion/">
-      <div class="icon">👑</div>
-      <h2>Dominion</h2>
+      <h2><span class="icon" aria-hidden="true">👑</span> Dominion</h2>
       <p>
         Play the Dominion base game against measured computers or friends online, with live
         draw odds and the best plan for any kingdom.
@@ -266,8 +339,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/cover-your-assets/">
-      <div class="icon">💰</div>
-      <h2>Cover Your Assets</h2>
+      <h2><span class="icon" aria-hidden="true">💰</span> Cover Your Assets</h2>
       <p>
         Collect pairs, steal stacks and race to $1,000,000 against computers or friends online,
         with live steal odds, hints and a real-table score tracker.
@@ -280,8 +352,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/texas-holdem/">
-      <div class="icon">🂡</div>
-      <h2>Texas Hold'em</h2>
+      <h2><span class="icon" aria-hidden="true">🂡</span> Texas Hold'em</h2>
       <p>
         Odds for any hand, computers with measured strength, study your decisions, and a
         home-game timer and settle-up.
@@ -294,8 +365,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/skull-king/">
-      <div class="icon">🏴‍☠️</div>
-      <h2>Skull King</h2>
+      <h2><span class="icon" aria-hidden="true">🏴‍☠️</span> Skull King</h2>
       <p>
         Skull King scorekeeper, bid-odds advisor, and the full game vs computers or friends
         online.
@@ -308,8 +378,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/hearts-spades/">
-      <div class="icon">♥️</div>
-      <h2>Hearts &amp; Spades</h2>
+      <h2><span class="icon" aria-hidden="true">♥️</span> Hearts &amp; Spades</h2>
       <p>
         Play Hearts and Spades against computers you can measure, with study helpers, online
         rooms and a real-table scorekeeper.
@@ -322,8 +391,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/exploding-kittens/">
-      <div class="icon">💣</div>
-      <h2>Exploding Kittens</h2>
+      <h2><span class="icon" aria-hidden="true">💣</span> Exploding Kittens</h2>
       <p>
         Play Exploding Kittens against computers or friends, with exact odds that the next card
         is a kitten.
@@ -336,27 +404,24 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/cribbage/">
-      <div class="icon">♠️</div>
-      <h2>Cribbage</h2>
+      <h2><span class="icon" aria-hidden="true">♠️</span> Cribbage</h2>
       <p>
-        Two-player cribbage to 121 against a computer that searches every possible discard
-        exactly and models the risk of each pegging play. Deal, cut, pegging and the show,
-        all in the browser.
+        Cribbage to 121 on a peg board, against a computer that searches every possible discard
+        or a friend online, with undo, a count review and muggins.
       </p>
       <div class="meta">
         <span class="tag">Card game</span>
-        <span class="tag">Play now</span>
+        <span class="tag">Play online</span>
         <span class="go">Open →</span>
       </div>
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/venture-lab/">
-      <div class="icon">🃏</div>
-      <h2>Venture Lab</h2>
+      <h2><span class="icon" aria-hidden="true">🃏</span> Venture Lab</h2>
       <p>
         A perfect-information board for studying Venture positions: the draw pile laid out in
         order, the opponent's hand face-up, and a potential readout under every pile. Comes with
-        solitaire computers — the best of them, The Patient, medians 220.
+        solitaire computers — the best of them, The Patient, medians 228.
       </p>
       <div class="meta">
         <span class="tag">Card game</span>
@@ -367,12 +432,11 @@
 
   </section>
 
-  <h2 class="section-title">Board games</h2>
+  <h2 class="section-title" id="board">Board games</h2>
   <section class="grid">
 
     <a class="card" href="https://timothyhadfield.github.io/monopoly/">
-      <div class="icon">🎩</div>
-      <h2>Monopoly</h2>
+      <h2><span class="icon" aria-hidden="true">🎩</span> Monopoly</h2>
       <p>
         Exact Monopoly landing odds, a real-table money companion, a fair-trade meter, and full
         games against measured computers or friends online.
@@ -385,10 +449,9 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/ticket-to-ride/">
-      <div class="icon">🚂</div>
-      <h2>Ticket to Ride</h2>
+      <h2><span class="icon" aria-hidden="true">🚂</span> Ticket to Ride</h2>
       <p>
-        Ticket to Ride on five maps: track a real game, play computers whose strength is
+        Ticket to Ride on six maps: track a real game, play computers whose strength is
         measured, play friends online, and study the routes.
       </p>
       <div class="meta">
@@ -399,8 +462,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/carcassonne/">
-      <div class="icon">🏰</div>
-      <h2>Carcassonne</h2>
+      <h2><span class="icon" aria-hidden="true">🏰</span> Carcassonne</h2>
       <p>
         Carcassonne with the River and Inns &amp; Cathedrals: play computers or friends online,
         get expected-points hints, and track tiles and scores at a real table.
@@ -413,8 +475,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/risk/">
-      <div class="icon">🌍</div>
-      <h2>Risk</h2>
+      <h2><span class="icon" aria-hidden="true">🌍</span> Risk</h2>
       <p>
         Play Risk against measured computers or friends online, with exact battle odds on every
         attack.
@@ -427,8 +488,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/pandemic/">
-      <div class="icon">🦠</div>
-      <h2>Pandemic</h2>
+      <h2><span class="icon" aria-hidden="true">🦠</span> Pandemic</h2>
       <p>
         Save the world with computer teammates or friends, with exact infection odds every turn
         and a tracker for your real table.
@@ -441,8 +501,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/splendor/">
-      <div class="icon">💎</div>
-      <h2>Splendor</h2>
+      <h2><span class="icon" aria-hidden="true">💎</span> Splendor</h2>
       <p>
         Play Splendor (and the Cities variant) against measured computers or friends online,
         with turns-to-afford on every card and hints that explain the best move.
@@ -455,8 +514,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/evolution/">
-      <div class="icon">🦎</div>
-      <h2>Evolution</h2>
+      <h2><span class="icon" aria-hidden="true">🦎</span> Evolution</h2>
       <p>
         Grow species, feed them at the watering hole, and out-evolve computers or friends, with
         food odds and a who-can-eat-whom map.
@@ -469,8 +527,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/seven-wonders/">
-      <div class="icon">🏛️</div>
-      <h2>7 Wonders</h2>
+      <h2><span class="icon" aria-hidden="true">🏛️</span> 7 Wonders</h2>
       <p>
         Draft against measured computers or friends online in 7 Wonders (1st or 2nd edition),
         with live odds on every pick and a real-table score calculator.
@@ -483,8 +540,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/king-of-tokyo/">
-      <div class="icon">🦖</div>
-      <h2>King of Tokyo</h2>
+      <h2><span class="icon" aria-hidden="true">🦖</span> King of Tokyo</h2>
       <p>
         Smash Tokyo against measured computers or friends online, with the best dice to keep,
         knock-out risk and card win rates at every decision.
@@ -497,27 +553,25 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/catan-statistics/">
-      <div class="icon">🎲</div>
-      <h2>Catan</h2>
+      <h2><span class="icon" aria-hidden="true">🎲</span> Catan</h2>
       <p>
-        Settle, trade and build against measured computers, with spot odds on every corner.
-        The dice and board tracker for real-table games is still one tap away.
+        Settle, trade and build against measured computers or friends online, with spot odds on
+        every corner. The dice and board tracker for real-table games is still one tap away.
       </p>
       <div class="meta">
         <span class="tag">Board game</span>
-        <span class="tag">Play now</span>
+        <span class="tag">Play online</span>
         <span class="go">Open →</span>
       </div>
     </a>
 
   </section>
 
-  <h2 class="section-title">Classic games</h2>
+  <h2 class="section-title" id="classic">Classic games</h2>
   <section class="grid">
 
     <a class="card" href="https://timothyhadfield.github.io/clue/">
-      <div class="icon">🔍</div>
-      <h2>Clue</h2>
+      <h2><span class="icon" aria-hidden="true">🔍</span> Clue</h2>
       <p>
         Play Clue against computers that count every possible deal, or let your phone keep the
         notes at a real table.
@@ -530,8 +584,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/battleship/">
-      <div class="icon">🚢</div>
-      <h2>Battleship</h2>
+      <h2><span class="icon" aria-hidden="true">🚢</span> Battleship</h2>
       <p>
         Play Battleship against computers with measured strength or friends online, with a live
         hit-chance heatmap and a test of how well your fleet hides.
@@ -544,8 +597,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/connect-four/">
-      <div class="icon">🔴</div>
-      <h2>Connect Four</h2>
+      <h2><span class="icon" aria-hidden="true">🔴</span> Connect Four</h2>
       <p>
         Play Connect Four (with Pop Out and five board sizes) against measured computers or
         friends online, with a perfect solver that shows win, draw or lose for every column.
@@ -558,8 +610,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/stratego/">
-      <div class="icon">🎖️</div>
-      <h2>Stratego</h2>
+      <h2><span class="icon" aria-hidden="true">🎖️</span> Stratego</h2>
       <p>
         Play Stratego against measured computers or friends online, with live odds for every
         hidden piece, a setup checker built on 42,000 real games, and a full replay to study.
@@ -572,8 +623,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/checkers/">
-      <div class="icon">🏁</div>
-      <h2>Checkers</h2>
+      <h2><span class="icon" aria-hidden="true">🏁</span> Checkers</h2>
       <p>
         Play checkers and draughts in five rule sets against measured computers, with a coach
         that shows every mistake.
@@ -587,12 +637,11 @@
 
   </section>
 
-  <h2 class="section-title">Party &amp; hidden-role</h2>
+  <h2 class="section-title" id="party">Party &amp; hidden-role</h2>
   <section class="grid">
 
     <a class="card" href="https://timothyhadfield.github.io/codenames/">
-      <div class="icon">🗝️</div>
-      <h2>Codenames</h2>
+      <h2><span class="icon" aria-hidden="true">🗝️</span> Codenames</h2>
       <p>
         Codenames at the table or vs the computer: seeded boards with a spymaster key, clue risk
         odds from word links, Duet and online rooms.
@@ -605,8 +654,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/mystery-face/" data-k="guess who faces characters celebrities">
-      <div class="icon">🕵️</div>
-      <h2>Guess Whos</h2>
+      <h2><span class="icon" aria-hidden="true">🕵️</span> Guess Whos</h2>
       <p>
         Ask yes/no questions to guess your friend's mystery face: movie characters, athletes,
         stars and your own people. Online with a friend or on one screen.
@@ -619,8 +667,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/clocktower/">
-      <div class="icon">🕰️</div>
-      <h2>Blood on the Clocktower</h2>
+      <h2><span class="icon" aria-hidden="true">🕰️</span> Blood on the Clocktower</h2>
       <p>
         Track claims and votes to see who's likely the Demon, play Trouble Brewing against
         computers or friends online, and run the grimoire as Storyteller.
@@ -633,8 +680,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/coup/">
-      <div class="icon">🗡️</div>
-      <h2>Coup</h2>
+      <h2><span class="icon" aria-hidden="true">🗡️</span> Coup</h2>
       <p>
         Play Coup against measured computers or friends online, with live odds that every claim
         is true.
@@ -647,8 +693,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/werewolf/">
-      <div class="icon">🐺</div>
-      <h2>Werewolf / Mafia</h2>
+      <h2><span class="icon" aria-hidden="true">🐺</span> Werewolf / Mafia</h2>
       <p>
         Werewolf and Mafia with no moderator: a narrated table game, live wolf odds, and online
         rooms with computer players.
@@ -661,42 +706,38 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/secret-hitler-companion/">
-      <div class="icon">🕵️</div>
-      <h2>Secret Hitler Companion</h2>
+      <h2><span class="icon" aria-hidden="true">🕵️</span> Secret Hitler Companion</h2>
       <p>
-        A table companion for Secret Hitler. Randomizes seating, tracks the boards and piles,
-        and runs a live hypergeometric model of what each government's draw actually was —
-        including what changes if a President lied.
+        Play against computers or friends online, or run your real table: seating, boards and
+        piles, and live odds of what each government drew, including if a President lied.
       </p>
       <div class="meta">
-        <span class="tag">Board game</span>
-        <span class="tag">Probability</span>
+        <span class="tag">Hidden role</span>
+        <span class="tag">Play online</span>
         <span class="go">Open →</span>
       </div>
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/wavelength/">
-      <div class="icon">🌊</div>
-      <h2>Wavelength</h2>
+      <h2><span class="icon" aria-hidden="true">🌊</span> Wavelength</h2>
       <p>
         The party game where a psychic gives a one-word clue and their team guesses where the
-        hidden target sits on a spectrum. Full team play with scoring, on one shared screen.
+        hidden target sits on a spectrum. Full team play with scoring, on one screen or online.
       </p>
       <div class="meta">
         <span class="tag">Party game</span>
-        <span class="tag">Play now</span>
+        <span class="tag">Play online</span>
         <span class="go">Open →</span>
       </div>
     </a>
 
   </section>
 
-  <h2 class="section-title">Dice &amp; AI experiments</h2>
+  <h2 class="section-title" id="dice">Dice &amp; AI experiments</h2>
   <section class="grid">
 
     <a class="card" href="https://timothyhadfield.github.io/bank/">
-      <div class="icon">🎲</div>
-      <h2>Bank</h2>
+      <h2><span class="icon" aria-hidden="true">🎲</span> Bank</h2>
       <p>
         The real Bank dice game for 2 to 8 players: push your luck against computers built from
         the trained AI, or pass the phone round the table. Bank the pot before a 7 wipes it out.
@@ -709,8 +750,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/bank-evolution/">
-      <div class="icon">🧬</div>
-      <h2>BANK Game Evolution</h2>
+      <h2><span class="icon" aria-hidden="true">🧬</span> BANK Game Evolution</h2>
       <p>
         Species of BANK players, each with its own risk appetite, thrown into a tournament
         against one another. Watch selection pressure discover the winning moment to call
@@ -724,8 +764,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/bank-ai-trainer/">
-      <div class="icon">🤖</div>
-      <h2>BANK AI Trainer</h2>
+      <h2><span class="icon" aria-hidden="true">🤖</span> BANK AI Trainer</h2>
       <p>
         The same dice game, approached differently: a reinforcement-learning agent trained with
         Q-Learning and Deep Q-Networks until it works out when to bank and when to push its luck.
@@ -790,9 +829,10 @@
       el.appendChild(btn);
       var cell = {
         el: el, btn: btn, home: home, id: card.getAttribute('href'),
-        name: card.querySelector('h2').textContent.trim(),
+        name: card.querySelector('h2').lastChild.textContent.trim(),
         text: norm(card.textContent + ' ' + (card.dataset.k || ''))
       };
+      cell.text += ' ' + cell.name.toLowerCase().replace(/[^a-z0-9]+/g, ''); // "holdem" finds Hold'em
       byId[cell.id] = cell;
       btn.addEventListener('click', function () { toggle(cell); });
       return cell;
@@ -822,7 +862,10 @@
         var any = g.querySelector('.cell:not([hidden])');
         g.hidden = !any;
         var t = g.previousElementSibling;
-        if (t && t.classList.contains('section-title')) t.hidden = !any;
+        if (t && t.classList.contains('section-title')) {
+          t.hidden = !any;
+          document.querySelector('.jump a[href="#' + t.id + '"]').hidden = !any;
+        }
       });
       none.style.display = shown ? 'none' : 'block';
     }
@@ -858,6 +901,7 @@
 
     function toggle(c) {
       var before = spots();
+      favs = read(); // another tab may have changed the list
       var i = favs.indexOf(c.id);
       if (i >= 0) favs.splice(i, 1); else favs.push(c.id);
       write(favs);
@@ -868,6 +912,22 @@
     }
 
     box.addEventListener('input', filter);
+    window.addEventListener('storage', function (e) {
+      if (e.key !== KEY && e.key !== null) return;
+      favs = read(); place(); filter();
+    });
+    // After a search the results may be above the part of the page you were looking at
+    box.addEventListener('input', function () {
+      var top = document.querySelector('header').offsetHeight;
+      if (window.scrollY > top) window.scrollTo(0, top);
+    });
+    // Jump without adding a step to the Back button
+    document.querySelector('.jump').addEventListener('click', function (e) {
+      var a = e.target.closest('a');
+      if (!a) return;
+      e.preventDefault();
+      document.getElementById(a.hash.slice(1)).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+    });
     place();
     filter();
   })();
