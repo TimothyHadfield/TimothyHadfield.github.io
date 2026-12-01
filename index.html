@@ -114,6 +114,8 @@
 
   .icon {
     flex: none;
+    width: 1.5em; /* one width, so every name starts at the same place */
+    text-align: center;
     font-size: 28px;
     line-height: 1;
   }
@@ -242,38 +244,35 @@
   .jump a:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(110,168,254,.45); }
 
   @media (max-width: 800px) {
-    .bar { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 0; margin-bottom: 20px; }
+    .bar { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 16px; margin: 0 -16px 20px; }
     .bar .search { flex: none; }
     .jump { margin: 0 -16px; padding: 0 16px; }
     .section-title { scroll-margin-top: 124px; }
   }
 
-  /* Phone: a compact list, so more than two games fit on the screen */
+  /* Phone: a compact list, by tight spacing only: the full text and tags stay (never clip Tim's descriptions) */
   @media (max-width: 560px) {
     .wrap { padding: 0 16px 64px; }
-    header { padding-top: 16px; }
+    header { padding-top: 10px; }
     .jump { gap: 6px; }
     .jump a { padding-left: 11px; padding-right: 11px; }
     .eyebrow { margin-bottom: 2px; }
     h1 { margin-bottom: 6px; font-size: 30px; }
     .lede { font-size: 15px; line-height: 1.4; }
     .grid { gap: 10px; }
-    .card { padding: 9px 14px; }
+    .card { padding: 8px 14px; }
     .section-title { margin: 20px 0 10px; }
     .bar { margin-bottom: 14px; }
-    .card h2 { margin-bottom: 4px; font-size: 18px; }
+    .card h2 { min-height: 28px; margin-bottom: 3px; font-size: 18px; }
     .icon { font-size: 24px; }
     .card p {
-      margin-bottom: 0;
+      margin-bottom: 7px;
       font-size: 14px;
-      line-height: 1.4;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
+      line-height: 1.35;
     }
-    .meta { display: none; }
-    .fav { top: 4px; right: 4px; }
+    .meta { gap: 6px; }
+    .tag { padding: 1px 9px; }
+    .fav { top: 1px; right: 4px; }
   }
 
   /* ---------- footer ---------- */
@@ -410,8 +409,9 @@
     <a class="card" href="https://timothyhadfield.github.io/cribbage/">
       <h2><span class="icon" aria-hidden="true">♠️</span> Cribbage</h2>
       <p>
-        Cribbage to 121 on a peg board, against a computer that searches every possible discard
-        or a friend online, with undo, a count review and muggins.
+        Two-player cribbage to 121 against a computer that searches every possible discard
+        exactly and models the risk of each pegging play, or a friend online. Deal, cut, pegging
+        and the show, all in the browser.
       </p>
       <div class="meta">
         <span class="tag">Card game</span>
@@ -712,12 +712,13 @@
     <a class="card" href="https://timothyhadfield.github.io/secret-hitler-companion/">
       <h2><span class="icon" aria-hidden="true">🕵️</span> Secret Hitler Companion</h2>
       <p>
-        Play against computers or friends online, or run your real table: seating, boards and
-        piles, and live odds of what each government drew, including if a President lied.
+        A table companion for Secret Hitler. Randomizes seating, tracks the boards and piles,
+        and runs a live hypergeometric model of what each government's draw actually was —
+        including what changes if a President lied. Or play computers or friends online.
       </p>
       <div class="meta">
-        <span class="tag">Hidden role</span>
-        <span class="tag">Play online</span>
+        <span class="tag">Board game</span>
+        <span class="tag">Probability</span>
         <span class="go">Open →</span>
       </div>
     </a>
