@@ -229,7 +229,7 @@
   }
   .jump { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
   .jump::-webkit-scrollbar { display: none; }
-  .jump a {
+  .jump a, .jump button {
     flex: none;
     padding: 8px 14px;
     font-size: 14px;
@@ -240,8 +240,9 @@
     border: 1px solid var(--line);
     border-radius: 999px;
   }
-  .jump a:hover { color: var(--text); border-color: #3d4560; }
-  .jump a:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(110,168,254,.45); }
+  .jump button { font-family: inherit; color: var(--accent-warm); cursor: pointer; }
+  .jump a:hover, .jump button:hover { color: var(--text); border-color: #3d4560; }
+  .jump a:focus-visible, .jump button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(110,168,254,.45); }
 
   @media (max-width: 800px) {
     .bar { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 16px; margin: 0 -16px 20px; }
@@ -255,7 +256,7 @@
     .wrap { padding: 0 16px 64px; }
     header { padding-top: 10px; }
     .jump { gap: 6px; }
-    .jump a { padding-left: 11px; padding-right: 11px; }
+    .jump a, .jump button { padding-left: 11px; padding-right: 11px; }
     .eyebrow { margin-bottom: 2px; }
     h1 { margin-bottom: 6px; font-size: 30px; }
     .lede { font-size: 15px; line-height: 1.4; }
@@ -274,6 +275,41 @@
     .tag { padding: 1px 9px; }
     .fav { top: 1px; right: 4px; }
   }
+
+  /* ---------- my stats ---------- */
+  /* Tim, 2026-12-14: "I want to start being able to record data accross games". One row per game played on
+     this device (the games' shared stats kit, profile.js, unchanged); a row opens that game's own stats. */
+
+  #stats {
+    width: min(560px, calc(100vw - 24px));
+    max-height: min(680px, calc(100dvh - 48px));
+    padding: 0;
+    flex-direction: column;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  #stats[open] { display: flex; }
+  #stats::backdrop { background: rgba(0,0,0,.6); }
+  .st-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 4px 20px; }
+  .st-head h2 { outline: none; margin: 0; font-size: 19px; }
+  .st-x { width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer; border-radius: 10px; }
+  .st-row { display: grid; grid-template-columns: minmax(0, 1fr) 54px 54px 92px; gap: 8px; align-items: center; padding: 0 20px; min-height: 44px; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .st-row > :not(:first-child) { text-align: right; }
+  .st-row small { color: var(--muted); font-size: 13px; }
+  .st-cols { min-height: 28px; color: var(--muted); font-size: 13px; }
+  .st-sum { font-weight: 650; border-bottom: 1px solid var(--line); }
+  #st-list { overflow-y: auto; overscroll-behavior: contain; }
+  #st-list .st-row + .st-row { border-top: 1px solid var(--line); }
+  #st-list .st-row:hover { background: var(--card-hover); }
+  #st-list .st-row:focus-visible, .st-x:focus-visible, .st-foot button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .st-foot { display: flex; align-items: center; gap: 8px; padding: 10px 20px 14px; border-top: 1px solid var(--line); }
+  .st-foot button { padding: 8px 16px; font: inherit; font-size: 14px; color: var(--text); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+  .st-foot span { margin-left: auto; color: var(--muted); font-size: 13px; text-align: right; }
+  @media (max-width: 560px) { .st-row { grid-template-columns: minmax(0, 1fr) 48px 44px 84px; padding: 0 14px; } .st-foot { padding: 10px 14px 12px; } .st-head { padding-left: 14px; } }
 
   /* ---------- footer ---------- */
 
@@ -310,6 +346,7 @@
   <div class="bar">
     <input class="search" id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" enterkeyhint="search">
     <nav class="jump" aria-label="Sections">
+      <button type="button" id="st-open" hidden>My stats</button>
       <a href="#fav-title" hidden>Favorites</a>
       <a href="#cards">Card</a>
       <a href="#board">Board</a>
@@ -793,6 +830,61 @@
   </footer>
 
 </div>
+
+<dialog id="stats" aria-labelledby="st-title">
+  <div class="st-head"><h2 id="st-title" tabindex="-1" autofocus>My stats</h2><button type="button" class="st-x" id="st-close" aria-label="Close">&times;</button></div>
+  <div class="st-row st-cols"><span>Game</span><span>Played</span><span>Won</span><span>Challenge</span></div>
+  <div class="st-row st-sum" id="st-sum"></div>
+  <div id="st-list"></div>
+  <div class="st-foot"><button type="button" id="st-export">Export</button><button type="button" id="st-import">Import</button><input type="file" id="st-file" accept="application/json,.json" hidden><span id="st-msg">This device only</span></div>
+</dialog>
+
+<script src="profile.js?v=2"></script>
+<script>
+  // My stats (Tim, 2026-12-14): every game's results on this device, from the games' shared stats kit. All the
+  // games live on this same address, so the browser keeps their results in one place and this page can read them.
+  (function () {
+    var P = window.Profile, $ = function (id) { return document.getElementById(id); }, box = $('stats');
+    if (!P || !P.allGames || !box.showModal) return;
+    // the kit's game name -> its site, where the two differ
+    var SITE = { catan: 'catan-statistics/?stats', holdem: 'texas-holdem/?stats', hearts: 'hearts-spades/?stats#hearts', spades: 'hearts-spades/?stats#spades', 'secret-hitler': 'secret-hitler-companion/?stats' };
+    var NAME = { hearts: 'Hearts', spades: 'Spades', werewolf: 'Werewolf', clocktower: 'Clocktower', 'secret-hitler': 'Secret Hitler' };
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+    var pct = function (w, g) { return g ? Math.round(100 * w / g) + '%' : '–'; };
+    var cells = function (n, d, w, c) { return '<span>' + n + '</span><span>' + pct(w, d) + '</span><span>' + (c.g ? pct(c.w, c.g) + ' <small>of ' + c.g + '</small>' : '–') + '</span>'; };
+    function games() {
+      var out = [];
+      P.allGames().forEach(function (q) {
+        var to = SITE[q.game] || q.game + '/?stats', site = to.split('/')[0];
+        var card = document.querySelector('main .card[href$=".github.io/' + site + '/"]');
+        if (card) out.push({ q: q, to: '/' + to, name: NAME[q.game] || card.querySelector('h2').lastChild.textContent.trim() }); // only games on this page
+      });
+      return out;
+    }
+    function draw() {
+      var list = games(), t = { n: 0, d: 0, w: 0, c: { g: 0, w: 0 } };
+      $('st-open').hidden = !list.length;
+      list.forEach(function (x) { var q = x.q; t.n += q.games; t.d += q.decided; t.w += q.wins; t.c.g += q.challenge.g; t.c.w += q.challenge.w; });
+      $('st-sum').innerHTML = '<span>All games</span>' + cells(t.n, t.d, t.w, t.c);
+      $('st-list').innerHTML = list.map(function (x) { return '<a class="st-row" href="' + esc(x.to) + '"><span>' + esc(x.name) + '</span>' + cells(x.q.games, x.q.decided, x.q.wins, x.q.challenge) + '</a>'; }).join('');
+    }
+    $('st-open').addEventListener('click', function () { draw(); $('st-msg').textContent = 'This device only'; box.showModal(); });
+    $('st-close').addEventListener('click', function () { box.close(); });
+    box.addEventListener('click', function (e) { if (e.target === box) box.close(); }); // a tap outside
+    $('st-export').addEventListener('click', function () {
+      var a = document.createElement('a'), u = URL.createObjectURL(new Blob([P.exportAll()], { type: 'application/json' }));
+      a.href = u; a.download = 'all-games-stats.json'; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+    });
+    $('st-import').addEventListener('click', function () { $('st-file').click(); });
+    $('st-file').addEventListener('change', function () {
+      var f = this.files[0]; this.value = ''; if (!f) return;
+      f.text().then(function (t) { var r = P.import(t); draw(); $('st-msg').textContent = r.ok ? (r.added || 0) + ' games added' : r.error; });
+    });
+    window.addEventListener('storage', draw);
+    window.addEventListener('pageshow', draw); // back from a game
+    draw();
+  })();
+</script>
 <script>
   // Search games (Tim, 2026-11-06): filters cards by title, text, tags and extra keywords (data-k)
   //

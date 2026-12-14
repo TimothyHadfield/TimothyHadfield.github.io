@@ -13,6 +13,10 @@ Local checkout: `OneDrive\Desktop\my-website\Code Projects\Board and Card Games\
   `<section class="grid">` per category. The script wraps each card in a `.cell` and adds a star
   button; starred games move into `#fav-grid` ("Favorites") at the top. Favorites are saved in the
   visitor's browser only: localStorage `hub:favorites:v1` = array of card links (no accounts).
+- `profile.js`: byte copy of the shared stats kit (`../_profile/profile.js`; never edit it here, re-copy
+  and bump `?v=`). Used only by **My stats** (the first chip, shown once a game has been played on this
+  device): one row per game, linking to that game's `/?stats`. `SITE` in index.html maps kit game names to
+  repos where they differ. Check: `node tests/stats.test.mjs <url> [shots folder]`.
 - `README.md`: GitHub showcase (screenshots + table of games with repo and live links).
 - `docs/screenshots/desktop.png`, `phone.png`: images used only by the README.
 - `progress.md`: handoff notes (state, traps, decisions).

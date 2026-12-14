@@ -13,6 +13,7 @@ Keep the hub's links to every game working. No feature work is open.
 | Search (2026-11-06) | Filters cards by title, text, tags and `data-k` keywords |
 | Favorites (2026-11-30) | Tim: "allow the user to favorite specific games so they show up at the top every time and you can quickly find them." A star on every card (44 px, top right); starred games move into a "Favorites" section above the categories, in the order starred, and go back to their own place when unstarred; saved per browser (localStorage `hub:favorites:v1`); search covers favorites; cards slide to their new places (off under reduced motion) |
 | Compact look (2026-12-01) | Icon beside the name, shorter cards, sticky search bar with section chips; phone cards are tightened by spacing only and always show the full description and tags (Tim dislikes text cut off with "…"); icons share one width. Card facts corrected from the live games. "holdem" finds Hold'em; favorites changed in another tab are kept |
+| My stats (2026-12-14) | Tim: "I want to start being able to record data accross games". A "My stats" chip opens a panel: per game played / won % / challenge won %, newest first, a total row, Export / Import of every game at once; a row opens that game's stats. Reads what the games store on this same address; this device only |
 | README showcase | Old (screenshots from the 7-card page; not updated for search, favorites or the new games) |
 | Tests | `tests/page.test.mjs` |
 | Site icon (2026-10-17) | `icon.svg` (blue die on dark) + `apple-touch-icon.png` 180 px |
