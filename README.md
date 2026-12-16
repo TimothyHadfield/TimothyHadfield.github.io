@@ -1,6 +1,6 @@
 # Board & card games
 
-41 board and card games and table companions, each its own web app. Play against computers or with friends online, with live odds, hints, sounds and real-table looks, on phone or laptop. Click a picture to play.
+42 board and card games and table companions, each its own web app. Play against computers or with friends online, with live odds, hints, sounds and real-table looks, on phone or laptop. Click a picture to play.
 
 **[▶ Open the game hub](https://timothyhadfield.github.io/)** · works on phone and laptop
 
@@ -218,6 +218,14 @@
 <a href="https://timothyhadfield.github.io/poison-pick/"><img src="docs/screenshots/games/poison-pick.jpg" alt="Poison Pick"></a>
 <b><a href="https://timothyhadfield.github.io/poison-pick/">Poison Pick</a></b> · <a href="https://github.com/TimothyHadfield/poison-pick">code</a>
 </td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+<a href="https://timothyhadfield.github.io/can-i-bring/"><img src="docs/screenshots/games/can-i-bring.jpg" alt="Can I Bring?"></a>
+<b><a href="https://timothyhadfield.github.io/can-i-bring/">Can I Bring?</a></b> · <a href="https://github.com/TimothyHadfield/can-i-bring">code</a>
+</td>
+<td width="33%"></td>
+<td width="33%"></td>
 </tr>
 </table>
 
