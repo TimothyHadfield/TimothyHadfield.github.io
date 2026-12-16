@@ -1,6 +1,6 @@
 # Board & card games
 
-33 board and card games and table companions, each its own web app. Play against computers or with friends online, with live odds, hints, sounds and real-table looks, on phone or laptop. Click a picture to play.
+38 board and card games and table companions, each its own web app. Play against computers or with friends online, with live odds, hints, sounds and real-table looks, on phone or laptop. Click a picture to play.
 
 **[▶ Open the game hub](https://timothyhadfield.github.io/)** · works on phone and laptop
 
@@ -99,7 +99,10 @@
 <a href="https://timothyhadfield.github.io/exploding-kittens/"><img src="docs/screenshots/games/exploding-kittens.jpg" alt="Exploding Kittens"></a>
 <b><a href="https://timothyhadfield.github.io/exploding-kittens/">Exploding Kittens</a></b> · <a href="https://github.com/TimothyHadfield/exploding-kittens">code</a>
 </td>
-<td width="33%"></td>
+<td width="33%" valign="top">
+<a href="https://timothyhadfield.github.io/score-pad/"><img src="docs/screenshots/games/score-pad.jpg" alt="Score Pad"></a>
+<b><a href="https://timothyhadfield.github.io/score-pad/">Score Pad</a></b> · <a href="https://github.com/TimothyHadfield/score-pad">code</a>
+</td>
 </tr>
 </table>
 
@@ -162,6 +165,20 @@
 <a href="https://timothyhadfield.github.io/checkers/"><img src="docs/screenshots/games/checkers.jpg" alt="Checkers"></a>
 <b><a href="https://timothyhadfield.github.io/checkers/">Checkers</a></b> · <a href="https://github.com/TimothyHadfield/checkers">code</a>
 </td>
+<td width="33%" valign="top">
+<a href="https://timothyhadfield.github.io/reversi/"><img src="docs/screenshots/games/reversi.jpg" alt="Reversi"></a>
+<b><a href="https://timothyhadfield.github.io/reversi/">Reversi</a></b> · <a href="https://github.com/TimothyHadfield/reversi">code</a>
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+<a href="https://timothyhadfield.github.io/backgammon/"><img src="docs/screenshots/games/backgammon.jpg" alt="Backgammon"></a>
+<b><a href="https://timothyhadfield.github.io/backgammon/">Backgammon</a></b> · <a href="https://github.com/TimothyHadfield/backgammon">code</a>
+</td>
+<td width="33%" valign="top">
+<a href="https://timothyhadfield.github.io/mancala/"><img src="docs/screenshots/games/mancala.jpg" alt="Mancala"></a>
+<b><a href="https://timothyhadfield.github.io/mancala/">Mancala</a></b> · <a href="https://github.com/TimothyHadfield/mancala">code</a>
+</td>
 <td width="33%"></td>
 </tr>
 </table>
@@ -178,7 +195,10 @@
 <a href="https://timothyhadfield.github.io/bank-ai-trainer/"><img src="docs/screenshots/games/bank-ai-trainer.jpg" alt="BANK AI Trainer"></a>
 <b><a href="https://timothyhadfield.github.io/bank-ai-trainer/">BANK AI Trainer</a></b> · <a href="https://github.com/TimothyHadfield/bank-ai-trainer">code</a>
 </td>
-<td width="33%"></td>
+<td width="33%" valign="top">
+<a href="https://timothyhadfield.github.io/yacht-dice/"><img src="docs/screenshots/games/yacht-dice.jpg" alt="Yacht"></a>
+<b><a href="https://timothyhadfield.github.io/yacht-dice/">Yacht</a></b> · <a href="https://github.com/TimothyHadfield/yacht-dice">code</a>
+</td>
 </tr>
 </table>
 

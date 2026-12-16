@@ -22,8 +22,9 @@ Local checkout: `OneDrive\Desktop\my-website\Code Projects\Board and Card Games\
 - `progress.md`: handoff notes (state, traps, decisions).
 
 ## Games linked (each is its own repo + Pages site at `/<repo>/`)
-33 cards in five sections. All links and the README's returned 200, and card facts were checked
-against the live games, on 2026-12-01. A broken link counts as a bug in this repo.
+38 cards in five sections. All links and the README's returned 200, and card facts were checked
+against the live games, on 2026-12-01. Five cards were added 2026-12-15 (Yacht, Score Pad,
+Backgammon, Reversi, Mancala); their sites and repos returned 200 that day. A broken link counts as a bug in this repo.
 
 ## Run locally
 `python -m http.server 8113` from the repo root (use the background option), then
