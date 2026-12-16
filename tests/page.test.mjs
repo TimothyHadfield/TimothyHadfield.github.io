@@ -21,7 +21,7 @@ for (const [view, opts] of [['phone', pw.devices['iPhone 15']], ['laptop', { vie
   await shot(p, 'top');
   const favs = async () => (await p.evaluate(() => JSON.parse(localStorage['hub:favorites:v1']))).map(h => h.split('/')[3]);
   const visible = () => p.evaluate(() => [...document.querySelectorAll('main .card')].filter(x => x.offsetParent).map(x => x.getAttribute('href')));
-  await step('39 cards, all with a live link', async () => (await visible()).length === 39);
+  await step('40 cards, all with a live link', async () => (await visible()).length === 40);
   await step('saved favorites come first, in order', async () => { const v = await visible(); return /cribbage/.test(v[0]) && /catan-statistics/.test(v[1]); });
   // Not the old "four games": with the full text and tags on a phone (Tim's wording is never clipped), four cards
   // and the header are taller than an iPhone's 659 px. Two full games, two favorites being on top, is what fits.
@@ -52,7 +52,7 @@ for (const [view, opts] of [['phone', pw.devices['iPhone 15']], ['laptop', { vie
         return (x.scrollWidth > x.clientWidth + 1 && !scrolls.test(s.overflowX)) || (x.scrollHeight > x.clientHeight + 1 && !scrolls.test(s.overflowY) && !x.matches('.icon'));
       }).map(x => x.tagName + '.' + x.className + ' ' + x.scrollWidth + '/' + x.clientWidth + ' ' + x.scrollHeight + '/' + x.clientHeight));
       if (bad.length) console.log(bad.length, bad.slice(0, 4).join(' | ')); return !bad.length; });
-    await step(`every description and tag shows at ${w}`, () => p.evaluate(() => { const c = [...document.querySelectorAll('main .card')]; return c.length === 39 && c.every(x => x.querySelector('p').scrollHeight <= x.querySelector('p').clientHeight + 1 && [...x.querySelectorAll('.tag')].every(t => t.offsetHeight)); }));
+    await step(`every description and tag shows at ${w}`, () => p.evaluate(() => { const c = [...document.querySelectorAll('main .card')]; return c.length === 40 && c.every(x => x.querySelector('p').scrollHeight <= x.querySelector('p').clientHeight + 1 && [...x.querySelectorAll('.tag')].every(t => t.offsetHeight)); }));
     await step(`description text is 14px or more at ${w}`, () => p.evaluate(() => [...document.querySelectorAll('main .card p')].every(x => parseFloat(getComputedStyle(x).fontSize) >= 14)));
     await step(`names line up in every card at ${w}`, () => p.evaluate(() => new Set([...document.querySelectorAll('main .card')].map(x => { return Math.round(x.querySelector('.icon').getBoundingClientRect().right - x.getBoundingClientRect().left); })).size === 1));
     if (shots && phone) await p.screenshot({ path: `${shots}/hub-w${w}.png` });

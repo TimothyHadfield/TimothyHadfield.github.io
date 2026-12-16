@@ -22,7 +22,7 @@ Local checkout: `OneDrive\Desktop\my-website\Code Projects\Board and Card Games\
 - `progress.md`: handoff notes (state, traps, decisions).
 
 ## Games linked (each is its own repo + Pages site at `/<repo>/`)
-39 cards in six sections. All links and the README's returned 200, and card facts were checked
+40 cards in six sections. All links and the README's returned 200, and card facts were checked
 against the live games, on 2026-12-01. Five cards were added 2026-12-15 (Yacht, Score Pad,
 Backgammon, Reversi, Mancala); their sites and repos returned 200 that day. A broken link counts as a bug in this repo.
 
