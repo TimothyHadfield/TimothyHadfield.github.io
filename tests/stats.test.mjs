@@ -34,5 +34,5 @@ for (const [view, opts] of [['phone', { ...pw.devices['iPhone 15'], viewport: { 
 // storage blocked: the page still works, without the chip
 { const c = await b.newContext(), p = await c.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message));
   await p.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); }); await p.goto(url); await p.waitForTimeout(300);
-  const ok = !errors.length && await p.isHidden('#st-open') && (await p.locator('main .card').count()) === 43; if (!ok) failed++; console.log(ok ? 'ok  ' : 'FAIL', 'storage blocked: the page still works', errors.join(' | ')); }
+  const ok = !errors.length && await p.isHidden('#st-open') && (await p.locator('main .card').count()) === 44; if (!ok) failed++; console.log(ok ? 'ok  ' : 'FAIL', 'storage blocked: the page still works', errors.join(' | ')); }
 await b.close(); console.log(failed ? failed + ' FAILED' : 'all ok'); process.exitCode = failed ? 1 : 0;

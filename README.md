@@ -1,6 +1,6 @@
 # Board & card games
 
-43 board and card games and table companions, each its own web app. Play against computers or with friends online, with live odds, hints, sounds and real-table looks, on phone or laptop. Click a picture to play.
+44 board and card games and table companions, each its own web app. Play against computers or with friends online, with live odds, hints, sounds and real-table looks, on phone or laptop. Click a picture to play.
 
 **[▶ Open the game hub](https://timothyhadfield.github.io/)** · works on phone and laptop
 
@@ -228,7 +228,10 @@
 <a href="https://timothyhadfield.github.io/dont-say-it/"><img src="docs/screenshots/games/dont-say-it.jpg" alt="Don't Say the Same Word"></a>
 <b><a href="https://timothyhadfield.github.io/dont-say-it/">Don't Say the Same Word</a></b> · <a href="https://github.com/TimothyHadfield/dont-say-it">code</a>
 </td>
-<td width="33%"></td>
+<td width="33%" valign="top">
+<a href="https://timothyhadfield.github.io/word-ladder/"><img src="docs/screenshots/games/word-ladder.jpg" alt="Word Ladder"></a>
+<b><a href="https://timothyhadfield.github.io/word-ladder/">Word Ladder</a></b> · <a href="https://github.com/TimothyHadfield/word-ladder">code</a>
+</td>
 </tr>
 </table>
 
