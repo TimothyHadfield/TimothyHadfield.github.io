@@ -1,7 +1,9 @@
 # Game hub: progress
 
 ## START HERE
-Read `CLAUDE.md`, then this file. Last updated 2026-12-01.
+Read `CLAUDE.md`, then this file. Last updated 2026-12-15.
+
+**2026-12-15:** the portfolio manager added five cards for new sites: Yacht (Dice), Score Pad (first card under Card games), Reversi, Backgammon and Mancala (Classic). README has a row and a 1000×625 picture for each (laptop-width shots of the live sites, made with phone-view `--desktop` and resized) and now says 38. All five sites and repos returned 200. **Tim's calls, not yet asked:** each new card's wording and icon (⛵ 📝 ⚫ 🎲 🫘), and Score Pad's place.
 
 ## Goal right now
 Keep the hub's links to every game working. No feature work is open.
@@ -9,7 +11,7 @@ Keep the hub's links to every game working. No feature work is open.
 ## Status
 | Area | State |
 |---|---|
-| Landing page (`index.html`) | Live, 33 game cards in 5 categories |
+| Landing page (`index.html`) | Live, 38 game cards in 5 categories |
 | Search (2026-11-06) | Filters cards by title, text, tags and `data-k` keywords |
 | Favorites (2026-11-30) | Tim: "allow the user to favorite specific games so they show up at the top every time and you can quickly find them." A star on every card (44 px, top right); starred games move into a "Favorites" section above the categories, in the order starred, and go back to their own place when unstarred; saved per browser (localStorage `hub:favorites:v1`); search covers favorites; cards slide to their new places (off under reduced motion) |
 | Compact look (2026-12-01) | Icon beside the name, shorter cards, sticky search bar with section chips; phone cards are tightened by spacing only and always show the full description and tags (Tim dislikes text cut off with "…"); icons share one width. Card facts corrected from the live games. "holdem" finds Hold'em; favorites changed in another tab are kept |
