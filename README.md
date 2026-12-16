@@ -1,6 +1,6 @@
 # Board & card games
 
-38 board and card games and table companions, each its own web app. Play against computers or with friends online, with live odds, hints, sounds and real-table looks, on phone or laptop. Click a picture to play.
+39 board and card games and table companions, each its own web app. Play against computers or with friends online, with live odds, hints, sounds and real-table looks, on phone or laptop. Click a picture to play.
 
 **[▶ Open the game hub](https://timothyhadfield.github.io/)** · works on phone and laptop
 
@@ -199,6 +199,19 @@
 <a href="https://timothyhadfield.github.io/yacht-dice/"><img src="docs/screenshots/games/yacht-dice.jpg" alt="Yacht"></a>
 <b><a href="https://timothyhadfield.github.io/yacht-dice/">Yacht</a></b> · <a href="https://github.com/TimothyHadfield/yacht-dice">code</a>
 </td>
+</tr>
+</table>
+
+### Mini games
+
+<table>
+<tr>
+<td width="33%" valign="top">
+<a href="https://timothyhadfield.github.io/bottle-pour/"><img src="docs/screenshots/games/bottle-pour.jpg" alt="Bottle Pour"></a>
+<b><a href="https://timothyhadfield.github.io/bottle-pour/">Bottle Pour</a></b> · <a href="https://github.com/TimothyHadfield/bottle-pour">code</a>
+</td>
+<td width="33%"></td>
+<td width="33%"></td>
 </tr>
 </table>
 
