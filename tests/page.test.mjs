@@ -90,10 +90,19 @@ for (const [view, opts] of [['phone', { ...pw.devices['iPhone 15'], viewport: { 
     const back = await p.evaluate(() => !document.getElementById('v-games').hidden && document.getElementById('v-me').hidden);
     return me && back; });
 
+  await step('Friends tab (signed out): only the sign-in line, search hidden, tab on screen', async () => {
+    const r = await p.evaluate(() => document.getElementById('tab-friends').getBoundingClientRect());
+    await tap(p, '#tab-friends'); await p.waitForTimeout(300);
+    const ok = await p.evaluate(() => location.hash === '#friends' && !document.getElementById('v-fr').hidden && document.getElementById('v-games').hidden && document.getElementById('v-me').hidden
+      && document.getElementById('fr-body').hidden && /Sign in with Google/.test(document.getElementById('fr-account').textContent) && !document.getElementById('search').offsetParent);
+    await shot(p, 'friends');
+    await p.goBack(); await p.waitForTimeout(300);
+    return ok && r.top >= 0 && r.bottom <= p.viewportSize().height && r.right <= p.viewportSize().width; });
+
   const size = p.viewportSize();
   for (const w of [320, 393, 1440]) {
     await p.setViewportSize({ width: w, height: w > 1000 ? 900 : 659 }); await p.waitForTimeout(250);
-    for (const tab of ['games', 'me']) {
+    for (const tab of ['games', 'me', 'friends']) {
       await p.evaluate(t => { location.hash = t; }, tab); await p.waitForTimeout(200);
       await step(`nothing sideways and nothing clipped at ${w} (${tab})`, async () => {
         const bad = await p.evaluate(() => [...document.querySelectorAll('body *')].filter(x => {

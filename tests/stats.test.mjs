@@ -20,11 +20,12 @@ for (const [view, opts] of [['phone', { ...pw.devices['iPhone 15'], viewport: { 
   check(tab && tab.x >= 0 && tab.x + tab.width <= opts.viewport.width && tab.y >= 0 && tab.y + tab.height <= opts.viewport.height, 'the Me tab is on screen without scrolling');
   await p.click('#tab-me'); await p.waitForTimeout(200);
   check(/No games played/.test(await p.textContent('#st-list')) && await p.isVisible('#st-import') && await p.isHidden('#me-week'), 'no games played: says so, Import still there, no chart');
-  check(await p.evaluate(() => { const a = document.getElementById('me-account'); return !!a && !a.children.length && a.getBoundingClientRect().height === 0; }), 'the spot for the sign-in (#me-account) is there, empty, taking no space');
+  await p.waitForSelector('#me-account button[data-a="in"]:not([disabled])', { timeout: 20000 }).catch(() => {});
+  check(/Sign in with Google/.test(await p.textContent('#me-account')) && await p.isEnabled('#me-account button[data-a="in"]'), 'signed out: one sign-in line on top of Me (button ready)');
   await p.evaluate(d => { for (const k in d) localStorage[k] = JSON.stringify(d[k]); }, seed); await p.reload(); await p.waitForTimeout(300);
   check(await p.isVisible('#v-me'), 'a reload on #me stays on Me');
   const rows = await p.evaluate(() => [...document.querySelectorAll('#st-sum, #st-list .st-row')].map(r => [r.children[0].firstChild.textContent.trim(), ...[...r.children].slice(1).map(x => x.textContent.trim())].join('|') + '|' + (r.getAttribute('href') || '')));
-  check(rows.join('\n') === ['All games|47|51%|–|67% of 15|', 'Cribbage|30|50%|L1|50% of 10|/cribbage/?stats', 'Catan|12|33%|L2|–|/catan-statistics/?stats', 'Hearts|5|100%|W5|100% of 5|/hearts-spades/?stats#hearts'].join('\n'), 'one row per game, newest first, with the right numbers, streaks and links\n' + rows.join('\n'));
+  check(rows.join('\n') === ['All games|47|51%|–|–|67% of 15|', 'Cribbage|30|50%|L1|–|50% of 10|/cribbage/?stats', 'Catan|12|33%|L2|–|–|/catan-statistics/?stats', 'Hearts|5|100%|W5|–|100% of 5|/hearts-spades/?stats#hearts'].join('\n'), 'one row per game, newest first, with the right numbers, streaks and links\n' + rows.join('\n'));
   const nums = await p.evaluate(() => [...document.querySelectorAll('#me-nums b')].map(x => x.textContent).join('|'));
   check(nums === '47|24|51%|5', 'totals: played, won, win rate, best streak: ' + nums);
   const bars = await p.evaluate(() => [...document.querySelectorAll('#me-chart g')].map(g => g.querySelector('title').textContent.match(/: (\d+)/)[1]).join(','));

@@ -9,7 +9,7 @@ Local checkout: `OneDrive\Desktop\my-website\Code Projects\Board and Card Games\
 
 ## File map
 - `index.html`: the whole site. Inline `<style>` (CSS tokens on `:root`, dark only), one inline
-  script, no external requests. Two tabs: **Games** (default) and **Me** (`#me`); on a phone the tabs
+  script, no external requests. Three tabs: **Games** (default), **Me** (`#me`) and **Friends** (`#friends`); on a phone the tabs
   are a bar at the bottom. One `<a class="card">` per game inside a `<section class="grid">` per
   category; each card has `<img class="pic">` (or `.nopic` tile with the name when there's no picture),
   `data-f` = feature icons (`cpu` vs computer, `net` online, `phone` one phone, `table` real-table
@@ -23,8 +23,11 @@ Local checkout: `OneDrive\Desktop\my-website\Code Projects\Board and Card Games\
 - `profile.js`: byte copy of the shared stats kit (`../_profile/profile.js`; never edit it here, re-copy
   and bump `?v=`). Used by Continue (last played) and the **Me** tab: totals, per-game rows linking to
   that game's `/?stats`, streaks, a games-per-week chart, Export / Import. `SLUG` in index.html maps kit
-  game names to repos where they differ. `#me-account` (empty) is the reserved spot for sign-in.
-  Check: `node tests/stats.test.mjs <url> [shots folder]`.
+  game names to repos where they differ. `#me-account` = the Google sign-in line (kit 2.1 `Profile.cloud`),
+  plus a Rating column. Check: `node tests/stats.test.mjs <url> [shots folder]`.
+  **Friends** tab (`#friends`, 2026-12-18): friend codes, requests, friends' top games, leaderboard, on
+  Firestore th-board-games (rules: `_online/firestore.rules` block 11). Check (from the `_online` folder):
+  `firebase emulators:exec --only firestore,auth --project th-board-games "node <hub>/tests/friends.emu.mjs [shots]"`.
 - `README.md`: GitHub showcase (screenshots + table of games with repo and live links).
 - `docs/screenshots/desktop.png`, `phone.png`: images used only by the README.
 - `progress.md`: handoff notes (state, traps, decisions).

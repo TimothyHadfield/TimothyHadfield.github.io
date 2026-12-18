@@ -133,8 +133,8 @@
   .jump button[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
   .jump button:focus-visible { outline: none; box-shadow: var(--ring); }
 
-  body[data-view="me"] .top .search,
-  body[data-view="me"] .top .jump { display: none; }
+  body:not([data-view="games"]) .top .search,
+  body:not([data-view="games"]) .top .jump { display: none; }
 
   /* ---------- sections ---------- */
 
@@ -296,7 +296,19 @@
   /* My stats (Tim, 2026-12-14: "I want to start being able to record data accross games"), moved into the Me tab
      2026-12-18. Reads what the games keep on this same address (the shared stats kit, profile.js, unchanged). */
 
-  #me-account:empty { display: none; } /* the sign-in goes here (next step) */
+  /* sign-in line (Google, through the stats kit's cloud backup, 2026-12-18) */
+  .acct:empty { display: none; }
+  .acct { display: flex; align-items: center; gap: 12px; padding: 10px 16px; margin-bottom: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .acct > span:not(.av) { flex: 1; min-width: 0; }
+  .acct b { display: block; line-height: 1.3; overflow-wrap: anywhere; }
+  .acct small { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; }
+  .acct small.bad { color: #f08a7e; }
+  .av { flex: none; display: block; }
+  .btn { flex: none; min-height: 40px; padding: 0 14px; font: inherit; font-size: 14px; font-weight: 600; color: var(--text); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+  .btn.pri { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn:focus-visible, .fr-in:focus-visible, .fr-pick:focus-visible, .fr-row summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
   .st-row.me-empty { display: block; margin: 0; padding: 12px 16px; color: var(--muted); }
   .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
   .nums div { padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
@@ -308,7 +320,7 @@
   .chart { display: block; width: 100%; height: auto; padding: 4px 12px 10px; }
   .chart text { fill: var(--muted); font-size: 11px; font-family: inherit; }
 
-  .st-row { display: grid; grid-template-columns: minmax(0, 1fr) 54px 64px 52px 84px; gap: 8px; align-items: center; padding: 0 16px; min-height: 44px; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .st-row { display: grid; grid-template-columns: minmax(0, 1fr) 54px 64px 52px 64px 84px; gap: 8px; align-items: center; padding: 0 16px; min-height: 44px; text-decoration: none; font-variant-numeric: tabular-nums; }
   .st-row > :not(:first-child) { text-align: right; }
   .st-row small { color: var(--muted); font-size: 13px; }
   .st-row .ch-m { display: none; }
@@ -321,6 +333,42 @@
   .st-foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--line); }
   .st-foot button { padding: 8px 16px; font: inherit; font-size: 14px; color: var(--text); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
   .st-foot span { margin-left: auto; color: var(--muted); font-size: 13px; text-align: right; }
+
+  .prov { color: var(--muted); } /* provisional rating: fewer than 10 rated games */
+
+  /* ---------- Friends (2026-12-18, plan docs/friends-elo-plan.md phase 3a) ---------- */
+  .col { display: grid; gap: 18px; align-content: start; min-width: 0; }
+  .fr-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 16px; }
+  .fr-row + .fr-row, .fr-row + details, details + .fr-row, details + details { border-top: 1px solid var(--line); }
+  .fr-row > span:not(.av) { flex: 1; min-width: 0; }
+  .fr-row b { display: block; line-height: 1.3; overflow-wrap: anywhere; }
+  .fr-row small { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; }
+  .fr-row .btn { min-height: 36px; padding: 0 12px; }
+  details summary { list-style: none; cursor: pointer; }
+  details summary::-webkit-details-marker { display: none; }
+  details[open] summary { background: var(--card-hover); }
+  .fr-last { margin: 0; padding: 4px 16px 10px 58px; list-style: none; font-size: 14px; color: var(--muted); }
+  .fr-last li { display: flex; justify-content: space-between; gap: 10px; }
+  .fr-last .w { color: #5fd38d; } .fr-last .l { color: #f08a7e; }
+  .fr-empty { margin: 0; padding: 12px 16px; color: var(--muted); font-size: 14px; }
+  .fr-code { display: flex; align-items: center; gap: 10px; padding: 4px 16px 10px; }
+  .fr-code b { flex: 1; font-size: 26px; letter-spacing: .14em; font-variant-numeric: tabular-nums; }
+  .fr-add { display: flex; gap: 8px; padding: 0 16px 4px; }
+  .fr-in, .fr-pick { min-width: 0; font: inherit; font-size: 16px; color: var(--text); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; outline: none; }
+  .fr-in { flex: 1; padding: 6px 12px; text-transform: uppercase; letter-spacing: .1em; }
+  .fr-in::placeholder { text-transform: none; letter-spacing: 0; color: var(--muted); }
+  #fr-msg { min-height: 20px; margin: 0; padding: 2px 16px 10px; color: var(--muted); font-size: 13px; }
+  .fr-pick {
+    display: block; width: calc(100% - 32px); margin: 4px 16px 8px; padding: 6px 34px 6px 12px; color-scheme: dark;
+    -webkit-appearance: none; appearance: none; cursor: pointer;
+    background: var(--bg-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23969db4' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 12px center;
+  }
+  .lb { display: grid; grid-template-columns: 22px 28px minmax(0, 1fr) 58px 62px; gap: 8px; align-items: center; min-height: 44px; padding: 0 16px; font-variant-numeric: tabular-nums; }
+  .lb + .lb { border-top: 1px solid var(--line); }
+  .lb > :nth-child(n+4) { text-align: right; }
+  .lb.cols { min-height: 28px; color: var(--muted); font-size: 13px; }
+  .lb.you { background: rgba(110,168,254,.08); }
+  .lb span:nth-child(3) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   @media (min-width: 900px) {
     .me-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
@@ -352,7 +400,7 @@
     .tabs a { flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-height: 54px; padding: 4px 0; font-size: 12px; border-radius: 0; }
     .tabs a[aria-current="page"] { background: none; color: var(--accent); }
     body { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
-    body[data-view="me"] .top { padding: 0; margin: 0; border: 0; }
+    body:not([data-view="games"]) .top { padding: 0; margin: 0; border: 0; }
   }
 
   @media (max-width: 560px) {
@@ -374,7 +422,13 @@
     .nums b { font-size: 20px; }
     .nums small { font-size: 12px; }
     .st-row { grid-template-columns: minmax(0, 1fr) 46px 58px 40px; gap: 6px; padding: 4px 12px; }
-    .st-row .ch { display: none; }
+    .st-row .ch, .st-row .rt { display: none; }
+    .acct { padding: 8px 12px; margin-bottom: 12px; }
+    .fr-row { padding: 6px 12px; }
+    .fr-code, .fr-add { padding-left: 12px; padding-right: 12px; }
+    .fr-pick { width: calc(100% - 24px); margin: 4px 12px 8px; }
+    .fr-last { padding-left: 54px; padding-right: 12px; }
+    .lb { padding: 0 12px; gap: 6px; grid-template-columns: 20px 26px minmax(0, 1fr) 54px 58px; }
     .st-row .ch-m { display: block; line-height: 1.3; }
     .st-foot { padding: 10px 12px 12px; }
     #info { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 16px 16px 0 0; border-bottom: 0; max-height: 92dvh; }
@@ -410,6 +464,7 @@
     <nav class="tabs" aria-label="Pages">
       <a href="#games" id="tab-games" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></g></svg>Games</a>
       <a href="#me" id="tab-me"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></g></svg>Me</a>
+      <a href="#friends" id="tab-friends"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M15 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14.8c2.2.6 3.6 2.4 4 5.2"/></g></svg>Friends</a>
     </nav>
     <input class="search" id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" enterkeyhint="search">
     <nav class="jump" aria-label="Categories">
@@ -1112,12 +1167,12 @@
   </div>
 
   <section id="v-me" aria-label="Me" hidden>
-    <div id="me-account"></div>
+    <div id="me-account" class="acct"></div>
     <div class="nums" id="me-nums"></div>
     <div class="me-grid">
       <div class="panel">
         <h3>My stats</h3>
-        <div class="st-row st-cols"><span>Game</span><span>Played</span><span>Won</span><span>Streak</span><span class="ch">Challenge</span></div>
+        <div class="st-row st-cols"><span>Game</span><span>Played</span><span>Won</span><span>Streak</span><span class="rt" title="Rating against the computer levels">Rating</span><span class="ch">Challenge</span></div>
         <div class="st-row st-sum" id="st-sum"></div>
         <div id="st-list"></div>
         <div class="st-foot"><button type="button" id="st-export">Export</button><button type="button" id="st-import">Import</button><input type="file" id="st-file" accept="application/json,.json" hidden><span id="st-msg">This device only</span></div>
@@ -1125,6 +1180,30 @@
       <div class="panel" id="me-week">
         <h3>Games per week</h3>
         <svg class="chart" id="me-chart" viewBox="0 0 360 132" role="img" aria-label="Games played each week, last 12 weeks"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-fr" aria-label="Friends" hidden>
+    <div id="fr-account" class="acct"></div>
+    <div class="me-grid" id="fr-body" hidden>
+      <div class="col">
+        <div class="panel" id="fr-req-p" hidden><h3>Requests</h3><div id="fr-req"></div></div>
+        <div class="panel">
+          <h3>Your friend code</h3>
+          <div class="fr-code"><b id="fr-code">······</b><button type="button" class="btn" id="fr-copy" disabled>Copy</button></div>
+          <form class="fr-add" id="fr-add" autocomplete="off"><input class="fr-in" id="fr-in" maxlength="6" placeholder="Friend's code" aria-label="Friend's code" autocapitalize="characters" spellcheck="false" enterkeyhint="send"><button class="btn pri" id="fr-go">Add</button></form>
+          <p id="fr-msg" role="status"></p>
+        </div>
+        <div class="panel"><h3>Friends</h3><div id="fr-list"><p class="fr-empty">Loading…</p></div></div>
+      </div>
+      <div class="col">
+        <div class="panel">
+          <h3>Leaderboard</h3>
+          <select class="fr-pick" id="fr-game" aria-label="Game"></select>
+          <div class="lb cols"><span>#</span><span></span><span>Player</span><span title="Rating against the computer levels">Rating</span><span>W–L</span></div>
+          <div id="fr-board"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1143,7 +1222,7 @@
   </div>
 </dialog>
 
-<script src="profile.js?v=2"></script>
+<script src="profile.js?v=2.1.0"></script>
 <script>
   // The hub (redesign 2026-12-18; Tim: "make the layout of the board and card games menu and whatnot a lot better
   // ... no pictures or anything like that ... more account-based so have like game data and whatnot in the menu").
@@ -1331,9 +1410,13 @@
     // ---------- Me ----------
     var pct = function (w, g) { return g ? Math.round(100 * w / g) + '%' : '–'; };
     var chal = function (c) { return c.g ? pct(c.w, c.g) + ' <small>of ' + c.g + '</small>' : '–'; };
-    var chalM = function (c) { return c.g ? '<small class="ch-m">Challenge ' + pct(c.w, c.g) + ' of ' + c.g + '</small>' : ''; }; // phone: under the name
+    // phone: rating and challenge go under the name
+    var chalM = function (c, r) { var a = []; if (r) a.push('Rating ' + r); if (c.g) a.push('Challenge ' + pct(c.w, c.g) + ' of ' + c.g); return a.length ? '<small class="ch-m">' + a.join(' · ') + '</small>' : ''; };
+    // rating vs the computer levels (kit 2.1: start + every rated game's change); "?" until 10 rated games
+    var rateTxt = function (r, n) { return r == null ? '' : n < 10 ? r + '<span class="prov" title="Provisional: fewer than 10 rated games">?</span>' : String(r); };
+    function ratings() { var m = {}; try { if (P.cloud) P.cloud.summary().forEach(function (s) { m[s.game] = s; }); } catch (e) {} return m; }
     function drawMe() {
-      var list = played(), t = { n: 0, d: 0, w: 0, c: { g: 0, w: 0 }, best: 0 }, logs = [];
+      var list = played(), t = { n: 0, d: 0, w: 0, c: { g: 0, w: 0 }, best: 0 }, logs = [], R = ratings();
       var rows = list.map(function (x) {
         var q = x.q, L = P._.cleanLog(raw('gamelog:' + q.game)), s = P._.summarize(L.g), pr = raw('profile:' + q.game) || {};
         t.n += q.games; t.d += q.decided; t.w += q.wins; t.c.g += q.challenge.g; t.c.w += q.challenge.w;
@@ -1341,9 +1424,10 @@
         logs = logs.concat(L.g);
         var tr = s.trend && s.trend.sure >= 0.9 ? ' <span class="up" title="Winning more lately">↑</span>' : s.trend && s.trend.sure <= 0.1 ? ' <span class="down" title="Winning less lately">↓</span>' : '';
         var streak = s.cur > 0 ? 'W' + s.cur : s.cur < 0 ? 'L' + -s.cur : '–';
-        return '<a class="st-row" href="' + esc(x.to) + '"><span>' + esc(x.name) + chalM(q.challenge) + '</span><span>' + q.games + '</span><span>' + pct(q.wins, q.decided) + tr + '</span><span>' + streak + '</span><span class="ch">' + chal(q.challenge) + '</span></a>';
+        var rs = R[q.game], rt = rs ? rateTxt(rs.rating, rs.ratingN) : '';
+        return '<a class="st-row" href="' + esc(x.to) + '"><span>' + esc(x.name) + chalM(q.challenge, rt) + '</span><span>' + q.games + '</span><span>' + pct(q.wins, q.decided) + tr + '</span><span>' + streak + '</span><span class="rt">' + (rt || '–') + '</span><span class="ch">' + chal(q.challenge) + '</span></a>';
       });
-      $('st-sum').innerHTML = '<span>All games' + chalM(t.c) + '</span><span>' + t.n + '</span><span>' + pct(t.w, t.d) + '</span><span>–</span><span class="ch">' + chal(t.c) + '</span>';
+      $('st-sum').innerHTML = '<span>All games' + chalM(t.c) + '</span><span>' + t.n + '</span><span>' + pct(t.w, t.d) + '</span><span>–</span><span class="rt">–</span><span class="ch">' + chal(t.c) + '</span>';
       $('st-list').innerHTML = rows.join('') || '<p class="st-row me-empty">No games played on this device yet.</p>';
       $('me-nums').innerHTML = [[t.n, 'Played'], [t.w, 'Won'], [pct(t.w, t.d), 'Win rate'], [t.best, 'Best streak']]
         .map(function (v) { return '<div><b>' + v[0] + '</b><small>' + v[1] + '</small></div>'; }).join('');
@@ -1385,19 +1469,274 @@
       f.text().then(function (t) { var r = P.import(t); refresh(); $('st-msg').textContent = r.ok ? (r.added || 0) + ' games added' : r.error; });
     });
 
-    // ---------- tabs: #me, or the games ----------
+    // ---------- sign-in (Google, through the stats kit's cloud backup, kit 2.1) ----------
+    // Signed in, every game's log is backed up and merged from every device (Profile.cloud.syncAll on each
+    // visit). The Firebase SDK loads only for a browser that signed in before, or when Me / Friends opens.
+    var C = P && P.cloud, booted = false, lastUid = '', acctMsg = '';
+    function boot() {
+      if (!C || booted) return;
+      booted = true;
+      C.load().then(function () { paintAcct(); });
+    }
+    var STATE = { syncing: 'Backing up…', offline: 'Offline: sent later', paused: 'Paused until tomorrow', error: 'Backup failed: tries again later' };
+    function paintAcct() {
+      if (!C) return;
+      var i = C.info(), h;
+      if (i.user) {
+        var nm = (fr.me && fr.me.name) || String(i.user.name || '').split(/\s+/)[0] || 'Signed in';
+        h = (P.avatarSVG ? '<span class="av">' + P.avatarSVG(fr.me && fr.me.avatar, 36) + '</span>' : '') +
+          '<span><b>' + esc(nm) + '</b><small>' + (STATE[i.status] || 'Backed up') + '</small></span>' +
+          '<button type="button" class="btn" data-a="out">Sign out</button>';
+      } else {
+        var wait = !i.ready && i.status !== 'offline';
+        h = '<span><b>Sign in with Google</b><small' + (acctMsg ? ' class="bad">' + esc(acctMsg) : '>Back up every game, see friends') + '</small></span>' +
+          '<button type="button" class="btn pri" data-a="in"' + (wait ? ' disabled' : '') + '>' + (wait ? 'Loading…' : 'Sign in') + '</button>';
+      }
+      $('me-account').innerHTML = h;
+      $('fr-account').innerHTML = i.user ? '' : h; // Friends: only the sign-in line when signed out
+      $('fr-body').hidden = !i.user;
+      $('st-msg').textContent = i.user ? 'Every device' : 'This device only';
+    }
+    function acctTap(e) {
+      var b = e.target.closest('button[data-a]');
+      if (!b || !C) return;
+      if (b.dataset.a === 'in') { // signIn() runs inside the tap: iPhone Safari allows the popup only there
+        acctMsg = '';
+        C.signIn().then(function (r) { if (!r.ok) { acctMsg = r.message; paintAcct(); } });
+      } else C.signOut();
+    }
+    $('me-account').addEventListener('click', acctTap);
+    $('fr-account').addEventListener('click', acctTap);
+    if (C) C.onChange(function (i) {
+      var uid = i.user ? i.user.uid : '';
+      if (uid !== lastUid) { // signed in or out
+        lastUid = uid;
+        fr.reset();
+        if (uid) {
+          fr.start();
+          C.syncAll().then(function () { // every device's games are in: redraw, and tell friends
+            if (view === 'me') drawMe();
+            if (fr.loaded && fr.me && fr.me.uid === uid) putSummary(fr.F, fr.db, uid).then(drawFriends, function () {});
+          });
+        }
+      } else if (i.status === 'ok' && view === 'me') drawMe();
+      paintAcct();
+    });
+
+    // ---------- Friends (phase 3a of docs/friends-elo-plan.md) ----------
+    // Tim 2026-12-18: "something with making friends and whatnot would also be nice ... making elos to certain games".
+    // Firestore th-board-games (rules: _online/firestore.rules block 11):
+    //   profiles/{uid}.code + codes/{CODE} = { uid }   a 6-letter friend code, made once, on the first signed-in visit
+    //   friendships/{a_b} = { members, by, status }    a request (pending) the other one accepts or declines
+    //   summaries/{uid} = { name, avatar, data }       what friends see: per game played / wins / rating, last 10 results
+    // The kit's Firebase app ("game-profile") is reused: same SDK files, so the same login.
+    var CDN = 'https://www.gstatic.com/firebasejs/12.16.0/'; // must match the kit's FB_CDN (profile.js)
+    var LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // no I or O (look like 1 and 0)
+    var gameName = function (g) { var c = byId[ROOT + (SLUG[g] || g) + '/']; return NAME[g] || (c ? c.name : g); };
+    var fr = {
+      run: 0, me: null, code: '', list: [], sums: {}, names: {}, pick: '',
+      reset: function () { fr.run++; fr.me = null; fr.code = ''; fr.loaded = false; fr.err = ''; fr.F = null; fr.list = []; fr.sums = {}; fr.names = {}; drawFriends(); },
+      fb: function () {
+        return Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-firestore.js')]).then(function (m) {
+          return { F: m[1], db: m[1].getFirestore(m[0].getApp('game-profile')) };
+        });
+      },
+      start: function (again) {
+        var run = ++fr.run, user = C.user;
+        if (!user) return;
+        var uid = user.uid, F, db;
+        fr.fb().then(function (x) {
+          F = x.F; db = x.db;
+          return F.getDoc(F.doc(db, 'profiles', uid));
+        }).then(function (s) {
+          if (run !== fr.run) return;
+          // the kit makes profiles/{uid} at the start of its first sync: wait for it (up to ~20 s), then go on without a code
+          if (!s.exists() && (again || 0) < 10) { if (again === 4) C.sync(); /* its first try may have failed: once more */ setTimeout(function () { if (run === fr.run) fr.start((again || 0) + 1); }, 2000); return; }
+          fr.me = s.exists() ? s.data() : { name: String(user.name || 'Player').split(/\s+/)[0].slice(0, 20) };
+          fr.me.uid = uid;
+          paintAcct();
+          return (fr.me.code || !s.exists() ? Promise.resolve(fr.me.code || '') : makeCode(F, db, uid)).then(function (code) {
+            fr.code = code; fr.F = F; fr.db = db; drawFriends();
+            return Promise.all([putSummary(F, db, uid), loadFriends(run)]);
+          });
+        }).catch(function (e) {
+          // no connection yet (a phone waking up): try again a few times before saying so
+          if (run === fr.run && e && e.code === 'unavailable' && (again || 0) < 6) { setTimeout(function () { if (run === fr.run) fr.start((again || 0) + 1); }, 4000); return; }
+          if (run === fr.run) { fr.err = 'Friends could not load. ' + (e && e.code === 'unavailable' ? 'No connection.' : 'Try again later.'); drawFriends(); } });
+      }
+    };
+    // a new code: try random ones until one is free (24^6 = 191 million codes)
+    function makeCode(F, db, uid) {
+      var tries = 0;
+      function one() {
+        var c = ''; for (var i = 0; i < 6; i++) c += LETTERS[Math.floor(Math.random() * LETTERS.length)];
+        var b = F.writeBatch(db);
+        b.update(F.doc(db, 'profiles', uid), { code: c, updatedAt: F.serverTimestamp() });
+        b.set(F.doc(db, 'codes', c), { uid: uid, at: F.serverTimestamp() });
+        return b.commit().then(function () { fr.me.code = c; return c; }, function (e) { if (++tries < 5) return one(); throw e; }); // taken: the batch is refused, pick another
+      }
+      return one();
+    }
+    // what friends see: written on each visit, skipped when nothing changed since the last write
+    function mySummary() {
+      var all = {}, games = [], recent = [];
+      try { P.allGames().forEach(function (q) { all[q.game] = q; }); } catch (e) {}
+      var R = ratings();
+      Object.keys(all).forEach(function (g) {
+        var q = all[g], r = R[g] || {}, d = (raw('profile:' + g) || {}).draws || 0;
+        games.push({ g: g, p: q.games, w: q.wins, x: Math.max(0, q.decided - q.wins - d), r: r.rating == null ? null : r.rating, n: r.ratingN || 0, t: q.last || 0 });
+        var L = P._.cleanLog(raw('gamelog:' + g));
+        L.g.forEach(function (rec) { if (rec.r === 'w' || rec.r === 'l' || rec.r === 'd') recent.push({ g: g, r: rec.r, e: Math.round(rec.e) }); });
+      });
+      games.sort(function (a, b) { return b.p - a.p; });
+      recent.sort(function (a, b) { return b.e - a.e; });
+      return { g: games.slice(0, 80), rc: recent.slice(0, 10) };
+    }
+    function putSummary(F, db, uid) {
+      var mine = mySummary(), o = { name: String(fr.me.name || 'Player').slice(0, 20), data: JSON.stringify(mine) };
+      if (fr.me.avatar) o.avatar = String(fr.me.avatar).slice(0, 20);
+      fr.sums[uid] = { name: o.name, avatar: o.avatar, d: mine };
+      var key = 'hub:friends:sent', sig = uid + '|' + o.name + '|' + (o.avatar || '') + '|' + o.data;
+      if (raw(key) === sig) return Promise.resolve();
+      o.updatedAt = F.serverTimestamp();
+      return F.setDoc(F.doc(db, 'summaries', uid), o).then(function () { try { localStorage.setItem(key, JSON.stringify(sig)); } catch (e) {} });
+    }
+    function loadFriends(run) {
+      var F = fr.F, db = fr.db, uid = fr.me.uid;
+      return F.getDocs(F.query(F.collection(db, 'friendships'), F.where('members', 'array-contains', uid))).then(function (snap) {
+        if (run !== fr.run) return;
+        var list = snap.docs.map(function (d) { var v = d.data(); return { id: d.id, other: v.members[0] === uid ? v.members[1] : v.members[0], by: v.by, status: v.status }; });
+        fr.list = list;
+        // friends: their summary (allowed once accepted); requests: their public name
+        return Promise.all(list.map(function (f) {
+          if (f.status === 'accepted') return F.getDoc(F.doc(db, 'summaries', f.other)).then(function (s) {
+            if (s.exists()) { var v = s.data(), d = {}; try { d = JSON.parse(v.data); } catch (e) {} fr.sums[f.other] = { name: v.name, avatar: v.avatar, d: d }; }
+          }, function () {});
+          if (f.status === 'pending') return F.getDoc(F.doc(db, 'profiles', f.other)).then(function (s) { if (s.exists()) fr.names[f.other] = s.data(); }, function () {});
+        }));
+      }).then(function () { if (run === fr.run) { fr.err = ''; fr.loaded = true; drawFriends(); } });
+    }
+    var who = function (u) { var s = fr.sums[u] || fr.names[u] || {}; return { name: s.name || 'Player', avatar: s.avatar }; };
+    var avatar = function (a, n) { return P.avatarSVG ? '<span class="av">' + P.avatarSVG(a, n || 36) + '</span>' : ''; };
+    var wl = function (x) { return x.w + '–' + x.x; };
+    function drawFriends() {
+      if (!$('fr-list')) return;
+      $('fr-code').textContent = fr.code || '······';
+      $('fr-copy').disabled = !fr.code;
+      var uid = fr.me && fr.me.uid;
+      if (!fr.loaded || !uid) {
+        $('fr-list').innerHTML = '<p class="fr-empty">' + esc(fr.err || 'Loading…') + '</p>';
+        $('fr-req-p').hidden = true; $('fr-board').innerHTML = ''; $('fr-game').innerHTML = '';
+        return;
+      }
+      // requests: theirs to me (Accept / Decline), mine still waiting (Cancel). A declined one shows to nobody.
+      var reqs = fr.list.filter(function (f) { return f.status === 'pending'; }).map(function (f) {
+        var p = who(f.other), mine = f.by === uid;
+        return '<div class="fr-row">' + avatar(p.avatar) + '<span><b>' + esc(p.name) + '</b><small>' + (mine ? 'Request sent' : 'Wants to be friends') + '</small></span>' +
+          (mine ? '<button type="button" class="btn" data-f="cancel" data-id="' + esc(f.id) + '">Cancel</button>'
+                : '<button type="button" class="btn pri" data-f="accept" data-id="' + esc(f.id) + '">Accept</button><button type="button" class="btn" data-f="decline" data-id="' + esc(f.id) + '">Decline</button>') + '</div>';
+      });
+      $('fr-req').innerHTML = reqs.join('');
+      $('fr-req-p').hidden = !reqs.length;
+      // friends: name, their 3 most played games (rating, W–L); tap for their last results
+      var friends = fr.list.filter(function (f) { return f.status === 'accepted'; });
+      $('fr-list').innerHTML = friends.map(function (f) {
+        var p = who(f.other), d = (fr.sums[f.other] || {}).d || {}, g = (d.g || []).slice(0, 3);
+        var top = g.map(function (x) { return esc(gameName(x.g)) + ' ' + (x.r != null ? rateTxt(x.r, x.n) + ' ' : '') + wl(x); }).join(' · ') || 'No games yet';
+        var last = (d.rc || []).map(function (r) {
+          return '<li><span>' + esc(gameName(r.g)) + '</span><span class="' + r.r + '">' + { w: 'Won', l: 'Lost', d: 'Draw' }[r.r] + ' · ' + ago(r.e).replace('Played ', '') + '</span></li>';
+        }).join('');
+        return '<details><summary class="fr-row">' + avatar(p.avatar) + '<span><b>' + esc(p.name) + '</b><small>' + top + '</small></span></summary>' +
+          '<ul class="fr-last">' + (last || '<li>No results yet</li>') + '</ul>' +
+          '<div class="fr-row" style="justify-content:flex-end;border:0;min-height:0;padding-top:0"><button type="button" class="btn" data-f="remove" data-id="' + esc(f.id) + '">Remove</button></div></details>';
+      }).join('') || '<p class="fr-empty">No friends yet. Send your code to a friend, or add theirs.</p>';
+      drawBoard(friends.map(function (f) { return f.other; }));
+    }
+    // leaderboard: you + friends for one game, by rating, then wins
+    function drawBoard(others) {
+      var uid = fr.me.uid, people = [uid].concat(others), tot = {};
+      people.forEach(function (u) { (((fr.sums[u] || {}).d || {}).g || []).forEach(function (x) { if (x.p) tot[x.g] = (tot[x.g] || 0) + x.p + (x.r != null ? 1e6 : 0); }); });
+      var games = Object.keys(tot).sort(function (a, b) { return tot[b] - tot[a]; });
+      if (!games.length) { $('fr-game').innerHTML = ''; $('fr-game').hidden = true; $('fr-board').innerHTML = '<p class="fr-empty">Play a game to start the board.</p>'; return; }
+      if (games.indexOf(fr.pick) < 0) fr.pick = games[0];
+      $('fr-game').hidden = false;
+      $('fr-game').innerHTML = games.slice().sort(function (a, b) { return gameName(a).localeCompare(gameName(b)); })
+        .map(function (g) { return '<option value="' + esc(g) + '"' + (g === fr.pick ? ' selected' : '') + '>' + esc(gameName(g)) + '</option>'; }).join('');
+      var rows = people.map(function (u) {
+        var x = ((((fr.sums[u] || {}).d || {}).g) || []).filter(function (q) { return q.g === fr.pick; })[0];
+        return x ? { u: u, x: x } : null;
+      }).filter(Boolean).sort(function (a, b) { return (b.x.r == null ? -1 : b.x.r) - (a.x.r == null ? -1 : a.x.r) || b.x.w - a.x.w; });
+      $('fr-board').innerHTML = rows.map(function (o, i) {
+        var p = who(o.u);
+        return '<div class="lb' + (o.u === uid ? ' you' : '') + '"><span>' + (i + 1) + '</span>' + avatar(p.avatar, 26) + '<span>' + esc(p.name) + (o.u === uid ? ' (you)' : '') + '</span><span>' + (o.x.r != null ? rateTxt(o.x.r, o.x.n) : '–') + '</span><span>' + wl(o.x) + '</span></div>';
+      }).join('');
+    }
+    $('fr-game').addEventListener('change', function () { fr.pick = this.value; drawFriends(); });
+    $('fr-copy').addEventListener('click', function () {
+      var b = this;
+      (navigator.clipboard ? navigator.clipboard.writeText(fr.code) : Promise.reject()).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Select it'; });
+      setTimeout(function () { b.textContent = 'Copy'; }, 1800);
+    });
+    function frMsg(t) { $('fr-msg').textContent = t; }
+    $('fr-add').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var c = $('fr-in').value.toUpperCase().replace(/[^A-Z]/g, ''), uid = fr.me && fr.me.uid, F = fr.F, db = fr.db, run = fr.run;
+      if (!F || !uid) return;
+      if (!/^[A-HJ-NP-Z]{6}$/.test(c)) { frMsg('A code is 6 letters.'); return; }
+      if (c === fr.code) { frMsg("That's your own code."); return; }
+      frMsg('Looking…');
+      F.getDoc(F.doc(db, 'codes', c)).then(function (s) {
+        if (!s.exists()) { frMsg('No player has that code.'); return; }
+        var other = s.data().uid, pair = [uid, other].sort(), id = pair.join('_');
+        var had = fr.list.filter(function (f) { return f.id === id; })[0];
+        if (had && had.status === 'accepted') { frMsg('Already friends.'); return; }
+        if (had && had.status === 'pending' && had.by !== uid) return answer(id, 'accepted'); // they asked first: that's a yes
+        if (had) { frMsg('Request already sent.'); return; }
+        // shown at once as sent (see change()); refused = a request between you two is already there
+        fr.list = fr.list.concat([{ id: id, other: other, by: uid, status: 'pending' }]);
+        $('fr-in').value = ''; frMsg('Request sent.');
+        return F.getDoc(F.doc(db, 'profiles', other)).then(function (p) { if (p.exists()) fr.names[other] = p.data(); }, function () {}).then(function () {
+          drawFriends();
+          return F.setDoc(F.doc(db, 'friendships', id), { members: pair, by: uid, status: 'pending', at: F.serverTimestamp() }).then(function () { return loadFriends(run); },
+            function () { frMsg('Request already sent.'); return loadFriends(run); });
+        });
+      }).catch(function () { frMsg('No connection. Try again.'); });
+    });
+    // Accept / Decline / Cancel / Remove show at once (the write is sent; Firestore keeps it until it gets through),
+    // then the list is read again once the server has it. Refused: say so and show what the server has.
+    function change(id, status) {
+      var F = fr.F, run = fr.run, ref = F.doc(fr.db, 'friendships', id);
+      fr.list = status ? fr.list.map(function (f) { return f.id === id ? Object.assign({}, f, { status: status }) : f; }) : fr.list.filter(function (f) { return f.id !== id; });
+      frMsg(status === 'accepted' ? 'Friend added.' : '');
+      drawFriends();
+      (status ? F.updateDoc(ref, { status: status }) : F.deleteDoc(ref)).then(function () { return loadFriends(run); },
+        function () { frMsg('That did not work. Try again.'); return loadFriends(run); });
+    }
+    function answer(id, status) { change(id, status); }
+    $('fr-body').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-f]');
+      if (!b || !fr.F) return;
+      var id = b.dataset.id, f = b.dataset.f;
+      if (f === 'remove' && !confirm('Remove this friend?')) return;
+      change(id, f === 'accept' ? 'accepted' : f === 'decline' ? 'declined' : null);
+    });
+
+    // ---------- tabs: #me, #friends, or the games ----------
     var view = '';
     function show() {
-      var v = location.hash === '#me' && P && P._ ? 'me' : 'games';
+      var h = location.hash, v = h === '#me' && P && P._ ? 'me' : h === '#friends' && C ? 'friends' : 'games';
       if (v === view) return;
       var first = !view;
       view = v;
       document.body.dataset.view = v;
       $('v-games').hidden = v !== 'games';
       $('v-me').hidden = v !== 'me';
+      $('v-fr').hidden = v !== 'friends';
       $('tab-games').setAttribute('aria-current', v === 'games' ? 'page' : 'false');
       $('tab-me').setAttribute('aria-current', v === 'me' ? 'page' : 'false');
-      if (v === 'me') { $('st-msg').textContent = 'This device only'; drawMe(); }
+      $('tab-friends').setAttribute('aria-current', v === 'friends' ? 'page' : 'false');
+      if (v !== 'games') { boot(); paintAcct(); }
+      if (v === 'me') drawMe();
       if (!first) window.scrollTo(0, 0);
     }
     window.addEventListener('hashchange', show);
@@ -1406,6 +1745,8 @@
     window.addEventListener('storage', refresh);
     window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); }); // back from a game
     if (!P || !P._) { $('tab-me').hidden = true; } // the stats kit didn't load: no Me
+    if (!C) { $('tab-friends').hidden = true; } // no cloud in the kit: no Friends
+    else if ((raw('pfcloud') || {}).on || /[?&]emu=/.test(location.search)) boot(); // signed in before: back up + friends on this visit
     placeStars();
     show();
   })();

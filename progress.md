@@ -3,6 +3,8 @@
 ## START HERE
 Read `CLAUDE.md`, then this file. Last updated 2026-12-18.
 
+**2026-12-18 (later): step 3 — sign-in on the Hub + Friends (phase 3a of `docs/friends-elo-plan.md`).** Tim: "more account-based ... making friends ... elos to certain games", then "alright do you recommended order". Built: `profile.js` = kit **2.1.0** (byte copy, `?v=2.1.0`). **Me**: one sign-in line in `#me-account` (signed out: "Sign in with Google · Back up every game, see friends"; signed in: picture, name, "Backed up", Sign out); each visit runs `Profile.cloud.syncAll()`; new **Rating** column (vs the computer levels, from `summary()`, "1213?" = provisional under 10 rated games; on a phone it sits under the name). **Friends tab** (third tab, `#friends`): your 6-letter code + Copy, "Friend's code" + Add, Requests (Accept / Decline; your own: Cancel), Friends (top 3 games with rating + W–L; tap = their last 10 results, Remove behind a confirm), Leaderboard (game picker; you + friends by rating, then wins). Signed out: only the sign-in line. Firestore: `profiles/{uid}.code` + `codes/{CODE}` (made on the first signed-in visit), `summaries/{uid}` (written each visit, skipped when unchanged: localStorage `hub:friends:sent`), `friendships/{a_b}`; rules = `_online` block 11 (deployed). The SDK loads only for a browser that signed in before (`pfcloud.on`) or when Me / Friends opens. Tests: `tests/friends.emu.mjs` (two users + an outsider on the emulators, run from `_online`), page + stats tests cover the third tab. **Next (plan phase 4, own plan step):** Elo vs people, head-to-head, invites.
+
 **2026-12-18: redesign step 1 of Tim's plan** (Tim: "make the layout of the board and card games menu and whatnot a lot better ... no pictures or anything like that ... more account-based ... making friends ... elos", then "alright do you recommended order"). Done: picture cards (tap = details pop-up with description, icons in words, tags, Star, Open), Continue row (2 last played + starred), tabs Games · Me (bottom bar on phone), category chips now filter, small icons instead of word tags, My stats moved into Me (totals, streaks, trend arrows, games-per-week chart, Export/Import). **Next steps (manager's order):** 2) Google sign-in + cloud backup in the `_profile` kit, button goes in `#me-account`; later Friends tab, Elo.
 
 **2026-12-15:** the portfolio manager added five cards for new sites: Yacht (Dice), Score Pad (first card under Card games), Reversi, Backgammon and Mancala (Classic). README has a row and a 1000×625 picture for each (laptop-width shots of the live sites, made with phone-view `--desktop` and resized) and now says 38. All five sites and repos returned 200. **Tim's calls, not yet asked:** each new card's wording and icon (⛵ 📝 ⚫ 🎲 🫘), and Score Pad's place.
@@ -36,6 +38,12 @@ None.
 
 ## Traps
 - This is the root Pages site; every other project lives at `/<repo>/` under it. See CLAUDE.md.
+- Friends reuse the kit's Firebase app ("game-profile") by importing the same SDK files: `CDN` in index.html must equal the kit's `FB_CDN` (12.16.0). If the kit bumps its Firebase version, bump `CDN` too, or Friends can't find the app.
+- `tests/friends.emu.mjs` on WebKit/Windows: the emulator's first answers can pass 10 s (the test warms it up) and its write stream sometimes needs a retry (60 s timeouts). The kit's first profile write was seen sent twice in WebKit (one refused); the Hub waits for the profile and asks the kit to sync once more.
+
+## NOT verified (friends, 2026-12-18)
+- The Google popup on a real iPhone, and real accounts (only made-up emulator users were used).
+- Two real phones becoming friends on the live site.
 - Favorites are keyed by the card's `href`. Changing a game's link drops it from people's favorites (the old link stays in their list and is ignored).
 
 ## Decisions
