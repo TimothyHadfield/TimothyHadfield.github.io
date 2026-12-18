@@ -1,7 +1,9 @@
 # Game hub: progress
 
 ## START HERE
-Read `CLAUDE.md`, then this file. Last updated 2026-12-15.
+Read `CLAUDE.md`, then this file. Last updated 2026-12-18.
+
+**2026-12-18: redesign step 1 of Tim's plan** (Tim: "make the layout of the board and card games menu and whatnot a lot better ... no pictures or anything like that ... more account-based ... making friends ... elos", then "alright do you recommended order"). Done: picture cards (tap = details pop-up with description, icons in words, tags, Star, Open), Continue row (2 last played + starred), tabs Games · Me (bottom bar on phone), category chips now filter, small icons instead of word tags, My stats moved into Me (totals, streaks, trend arrows, games-per-week chart, Export/Import). **Next steps (manager's order):** 2) Google sign-in + cloud backup in the `_profile` kit, button goes in `#me-account`; later Friends tab, Elo.
 
 **2026-12-15:** the portfolio manager added five cards for new sites: Yacht (Dice), Score Pad (first card under Card games), Reversi, Backgammon and Mancala (Classic). README has a row and a 1000×625 picture for each (laptop-width shots of the live sites, made with phone-view `--desktop` and resized) and now says 38. All five sites and repos returned 200. **Tim's calls, not yet asked:** each new card's wording and icon (⛵ 📝 ⚫ 🎲 🫘), and Score Pad's place.
 
@@ -11,11 +13,12 @@ Keep the hub's links to every game working. No feature work is open.
 ## Status
 | Area | State |
 |---|---|
-| Landing page (`index.html`) | Live, 38 game cards in 5 categories |
+| Landing page (`index.html`) | Live, 46 game cards in 6 categories |
 | Search (2026-11-06) | Filters cards by title, text, tags and `data-k` keywords |
-| Favorites (2026-11-30) | Tim: "allow the user to favorite specific games so they show up at the top every time and you can quickly find them." A star on every card (44 px, top right); starred games move into a "Favorites" section above the categories, in the order starred, and go back to their own place when unstarred; saved per browser (localStorage `hub:favorites:v1`); search covers favorites; cards slide to their new places (off under reduced motion) |
+| Favorites (2026-11-30) | Tim: "allow the user to favorite specific games so they show up at the top every time and you can quickly find them." A star on every card (44 px, top right); since 2026-12-18 starred games show in the Continue row (after the last played), in the order starred, and also stay in their own section; saved per browser (localStorage `hub:favorites:v1`); search covers favorites; cards slide to their new places (off under reduced motion) |
 | Compact look (2026-12-01) | Icon beside the name, shorter cards, sticky search bar with section chips; phone cards are tightened by spacing only and always show the full description and tags (Tim dislikes text cut off with "…"); icons share one width. Card facts corrected from the live games. "holdem" finds Hold'em; favorites changed in another tab are kept |
 | My stats (2026-12-14) | Tim: "I want to start being able to record data accross games". A "My stats" chip opens a panel: per game played / won % / challenge won %, newest first, a total row, Export / Import of every game at once; a row opens that game's stats. Reads what the games store on this same address; this device only |
+| Redesign step 1 (2026-12-18) | Live. Page length, fresh visitor: phone 393 px 7625 → 4207, laptop 1440 px 4981 → 2624 (measured). Tests count cards from the HTML |
 | README showcase | Old (screenshots from the 7-card page; not updated for search, favorites or the new games) |
 | Tests | `tests/page.test.mjs` |
 | Site icon (2026-10-17) | `icon.svg` (blue die on dark) + `apple-touch-icon.png` 180 px |
@@ -25,6 +28,8 @@ None.
 
 ## Open for Tim (told to him 2026-11-30)
 - Favorites choices he didn't specify: an outline star that fills gold; the section is called "Favorites"; a starred game leaves its category (it is not shown twice); order = the order starred; saved on that device only (his phone and laptop keep separate lists; syncing would need accounts).
+
+- Redesign choices he didn't specify (2026-12-18, listed to the manager): tap a card opens details first (Open is a second tap; Continue tiles open in one); a starred game now stays in its section too (it no longer leaves it); Continue = 2 last played then starred; chips filter instead of jumping, no "All" chip; emoji only in the pop-up; icon set (chip, globe, phone, table) and which games get which; card names under the picture; 16:9 crop; Me = 4 totals + table + games-per-week chart; streak shown as W3 / L2; trend arrow at ≥90 % sure; on phone, Challenge sits under the game name.
 
 ## Standing instructions
 - None recorded from Tim specific to this repo. Global rules in `~/.claude/CLAUDE.md` apply.
@@ -39,7 +44,7 @@ None.
   checked at 393px and 1440px. Handoff files (CLAUDE.md, progress.md) added.
 
 ## NOT verified
-- Real iPhone rendering (only WebKit simulation), including the star's tap feel.
+- Real iPhone rendering (only WebKit simulation), including the star's tap feel, the bottom tab bar with the home indicator (safe-area), and the bottom-sheet pop-up.
 
 ## Rejected / parked
 - (none)

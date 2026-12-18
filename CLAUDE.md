@@ -9,14 +9,22 @@ Local checkout: `OneDrive\Desktop\my-website\Code Projects\Board and Card Games\
 
 ## File map
 - `index.html`: the whole site. Inline `<style>` (CSS tokens on `:root`, dark only), one inline
-  script (search + favorites), no external requests. One `<a class="card">` per game inside a
-  `<section class="grid">` per category. The script wraps each card in a `.cell` and adds a star
-  button; starred games move into `#fav-grid` ("Favorites") at the top. Favorites are saved in the
-  visitor's browser only: localStorage `hub:favorites:v1` = array of card links (no accounts).
+  script, no external requests. Two tabs: **Games** (default) and **Me** (`#me`); on a phone the tabs
+  are a bar at the bottom. One `<a class="card">` per game inside a `<section class="grid">` per
+  category; each card has `<img class="pic">` (or `.nopic` tile with the name when there's no picture),
+  `data-f` = feature icons (`cpu` vs computer, `net` online, `phone` one phone, `table` real-table
+  helper; Tim's call, set from each card's own text), and its description + tags, which show only in
+  the details pop-up (`#info`) a tap opens. The script wraps each card in a `.cell` with a star.
+  **Continue** (`#continue`) = the 2 games last played on this device, then the starred ones; a
+  starred game also stays in its own section. Favorites: localStorage `hub:favorites:v1` = array of
+  card links. Category chips filter (tap again for all).
+- `img/games/<repo>.jpg`: 480×300 thumbnails (≤ 40 KB) made from `docs/screenshots/games/` with PIL.
+  A new game needs one (resize its README picture), or it gets the plain name tile.
 - `profile.js`: byte copy of the shared stats kit (`../_profile/profile.js`; never edit it here, re-copy
-  and bump `?v=`). Used only by **My stats** (the first chip, shown once a game has been played on this
-  device): one row per game, linking to that game's `/?stats`. `SITE` in index.html maps kit game names to
-  repos where they differ. Check: `node tests/stats.test.mjs <url> [shots folder]`.
+  and bump `?v=`). Used by Continue (last played) and the **Me** tab: totals, per-game rows linking to
+  that game's `/?stats`, streaks, a games-per-week chart, Export / Import. `SLUG` in index.html maps kit
+  game names to repos where they differ. `#me-account` (empty) is the reserved spot for sign-in.
+  Check: `node tests/stats.test.mjs <url> [shots folder]`.
 - `README.md`: GitHub showcase (screenshots + table of games with repo and live links).
 - `docs/screenshots/desktop.png`, `phone.png`: images used only by the README.
 - `progress.md`: handoff notes (state, traps, decisions).
@@ -32,7 +40,8 @@ Backgammon, Reversi, Mancala); their sites and repos returned 200 that day. A br
 
 ## Test
 `node tests/page.test.mjs http://localhost:8113/ [shots folder]` (WebKit, phone and laptop:
-favorites, search, section chips, layout). By hand, with phone-view:
+pictures, details pop-up, Continue, favorites, search, chips, tabs, layout at 320/393/1440). Both
+tests count the cards from the served HTML, so adding a game needs no test change. By hand, with phone-view:
 - `node ~/.claude/tools/phone-view.mjs http://localhost:8113/ --out shot.png` (+ `--desktop`)
 - Check: no console errors, no horizontal overflow at 393px, every card link resolves.
 - Favorites check (seen failing on the page before the feature, 2026-11-30): with phone-view,
@@ -48,8 +57,9 @@ Push to `main` -> GitHub Pages serves the repo root as `https://timothyhadfield.
 Check with `python ~/.claude/hooks/live-check.py "<checkout>"`.
 
 ## Adding a game
-Copy an existing `<a class="card">` block (href, emoji, title, description, two tags), and
-add a matching row to the README table. Card wording, emoji and tags are Tim's call.
+Copy an existing `<a class="card">` block (href, `data-f`, picture, emoji, title, description, two
+tags), add `img/games/<repo>.jpg` (480×300, ≤ 40 KB), and a matching row to the README table.
+Card wording, emoji, icons and tags are Tim's call.
 
 ## Traps
 - This repo's Pages is the parent path of every other project's site. Renaming or deleting

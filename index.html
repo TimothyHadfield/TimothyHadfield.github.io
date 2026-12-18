@@ -19,9 +19,11 @@
     --accent: #6ea8fe;
     --accent-warm: #f0b354;
     --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.28);
+    --ring: 0 0 0 3px rgba(110,168,254,.45);
   }
 
   * { box-sizing: border-box; }
+  html { overflow-x: clip; }
 
   body {
     margin: 0;
@@ -29,9 +31,11 @@
     color: var(--text);
     font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
+    touch-action: manipulation;
   }
 
   a { color: inherit; }
+  [hidden] { display: none !important; }
 
   .wrap {
     max-width: 1080px;
@@ -41,22 +45,20 @@
 
   /* ---------- header ---------- */
 
-  header {
-    padding: 48px 0 0;
-  }
+  header { padding: 40px 0 0; }
 
   .eyebrow {
     font-size: 13px;
     letter-spacing: .14em;
     text-transform: uppercase;
     color: var(--accent-warm);
-    margin: 0 0 14px;
+    margin: 0 0 10px;
     font-weight: 600;
   }
 
   h1 {
-    margin: 0 0 18px;
-    font-size: clamp(34px, 6vw, 52px);
+    margin: 0 0 12px;
+    font-size: clamp(34px, 6vw, 48px);
     line-height: 1.1;
     letter-spacing: -.02em;
     font-weight: 700;
@@ -66,142 +68,43 @@
     margin: 0 0 12px;
     max-width: 62ch;
     color: var(--muted);
-    font-size: 18px;
+    font-size: 17px;
   }
 
-  /* ---------- grid ---------- */
+  /* ---------- top bar: tabs (Games · Me), search, category chips ---------- */
+  /* 2026-12-18 redesign (Tim: "make the layout of the board and card games menu ... a lot better"): picture
+     cards, a Continue row, and two tabs. On a phone the tabs sit in a bar at the bottom of the screen. */
 
-  .section-title {
-    margin: 36px 0 14px;
-    scroll-margin-top: 80px;
-    font-size: 13px;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--muted);
-    font-weight: 600;
-  }
-
-  main > .no-match + .section-title,
-  main > #fav-grid[hidden] + .section-title { margin-top: 0; }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
-    gap: 16px;
-  }
-
-  .card {
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 5;
     display: flex;
-    flex-direction: column;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 18px 20px;
-    text-decoration: none;
-    box-shadow: var(--shadow);
-    transition: transform .16s ease, border-color .16s ease, background .16s ease;
-  }
-
-  .card:hover,
-  .card:focus-visible {
-    transform: translateY(-3px);
-    border-color: #3d4560;
-    background: var(--card-hover);
-    outline: none;
-  }
-
-  .card:focus-visible { box-shadow: 0 0 0 3px rgba(110,168,254,.45); }
-
-  .icon {
-    flex: none;
-    width: 1.5em; /* one width, so every name starts at the same place */
-    text-align: center;
-    font-size: 28px;
-    line-height: 1;
-  }
-
-  .card h2 {
-    display: flex;
-    align-items: center;
     gap: 12px;
-    min-height: 32px;
-    margin: 0 36px 8px 0; /* room for the star */
-    line-height: 1.25;
-    font-size: 19px;
-    font-weight: 650;
-    letter-spacing: -.01em;
-  }
-
-  .card p {
-    margin: 0 0 14px;
-    color: var(--muted);
-    font-size: 14.5px;
-    line-height: 1.5;
-    flex: 1;
-  }
-
-  .meta {
-    display: flex;
     align-items: center;
-    gap: 10px;
     flex-wrap: wrap;
-    font-size: 13px;
+    padding: 12px 0;
+    margin-bottom: 20px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
   }
 
-  .tag {
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 3px 11px;
-    color: var(--muted);
-    background: var(--bg-soft);
+  .tabs { display: flex; gap: 4px; padding: 4px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px; }
+  .tabs a {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 14px; min-height: 36px;
+    font-size: 15px; font-weight: 600; color: var(--muted); text-decoration: none;
+    border-radius: 9px;
   }
-
-  .go {
-    margin-left: auto;
-    color: var(--accent);
-    font-weight: 600;
-  }
-
-  .card:hover .go { text-decoration: underline; }
-
-  /* ---------- favorites ---------- */
-  /* Tim, 2026-11-30: "allow the user to favorite specific games so they show up at the top
-     every time and you can quickly find them." The script wraps each card in a .cell and
-     adds the star; starred games move into the Favorites grid at the top. */
-
-  .cell { position: relative; display: flex; }
-  .cell > .card { flex: 1; min-width: 0; }
-
-  .fav {
-    position: absolute;
-    top: 10px;
-    right: 8px;
-    width: 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    border: 0;
-    border-radius: 10px;
-    background: none;
-    color: var(--muted);
-    cursor: pointer;
-    transition: color .16s ease, transform .16s ease;
-  }
-  .fav:hover { color: var(--text); }
-  .fav:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(110,168,254,.45); }
-  .fav[aria-pressed="true"] { color: var(--accent-warm); }
-  .fav[aria-pressed="true"] path { fill: currentColor; }
-  .card:hover + .fav,
-  .card:focus-visible + .fav { transform: translateY(-3px); }
-
-  /* ---------- search ---------- */
+  .tabs a svg { flex: none; }
+  .tabs a[aria-current="page"] { color: var(--text); background: var(--card-hover); }
+  .tabs a:focus-visible { outline: none; box-shadow: var(--ring); }
 
   .search {
     display: block;
-    flex: 1 1 260px;
+    flex: 1 1 220px;
     min-width: 0;
-    padding: 10px 16px;
+    padding: 8px 14px;
     font: inherit;
     font-size: 16px; /* 16px+ so iPhone Safari doesn't zoom in */
     color: var(--text);
@@ -212,126 +115,286 @@
   }
   .search:focus { border-color: var(--accent); }
   .search::placeholder { color: var(--muted); }
-  .no-match { color: var(--muted); display: none; }
-  [hidden] { display: none !important; }
 
-  .bar {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    padding: 12px 0;
-    margin-bottom: 24px;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
-  }
-  .jump { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-  .jump::-webkit-scrollbar { display: none; }
-  .jump a, .jump button {
+  .jump { display: flex; flex-wrap: wrap; gap: 6px; }
+  .jump button {
     flex: none;
-    padding: 8px 14px;
+    padding: 5px 11px;
+    font: inherit;
     font-size: 14px;
     line-height: 22px;
     color: var(--muted);
-    text-decoration: none;
     background: var(--bg-soft);
     border: 1px solid var(--line);
     border-radius: 999px;
+    cursor: pointer;
   }
-  .jump button { font-family: inherit; color: var(--accent-warm); cursor: pointer; }
-  .jump a:hover, .jump button:hover { color: var(--text); border-color: #3d4560; }
-  .jump a:focus-visible, .jump button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(110,168,254,.45); }
+  .jump button:hover { color: var(--text); border-color: #3d4560; }
+  .jump button[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  .jump button:focus-visible { outline: none; box-shadow: var(--ring); }
 
-  @media (max-width: 800px) {
-    .bar { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 16px; margin: 0 -16px 20px; }
-    .bar .search { flex: none; }
-    .jump { margin: 0 -16px; padding: 0 16px; }
-    .section-title { scroll-margin-top: 124px; }
+  body[data-view="me"] .top .search,
+  body[data-view="me"] .top .jump { display: none; }
+
+  /* ---------- sections ---------- */
+
+  .section-title {
+    margin: 28px 0 12px;
+    font-size: 13px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  main > .section-title:first-of-type, #continue > .section-title { margin-top: 0; }
+  #continue { margin-bottom: 28px; }
+  .no-match { color: var(--muted); display: none; }
+
+  /* Picture cards: 2 across on a phone, 5 on a laptop. */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(184px, calc(50% - 6px)), 1fr));
+    gap: 14px;
+  }
+  /* Continue: bigger tiles, 2 across on a phone, 4 on a laptop */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(236px, calc(50% - 6px)), 1fr));
+    gap: 14px;
   }
 
-  /* Phone: a compact list, by tight spacing only: the full text and tags stay (never clip Tim's descriptions) */
-  @media (max-width: 560px) {
-    .wrap { padding: 0 16px 64px; }
-    header { padding-top: 10px; }
-    .jump { gap: 6px; }
-    .jump a, .jump button { padding-left: 11px; padding-right: 11px; }
-    .eyebrow { margin-bottom: 2px; }
-    h1 { margin-bottom: 6px; font-size: 30px; }
-    .lede { font-size: 15px; line-height: 1.4; }
-    .grid { gap: 10px; }
-    .card { padding: 8px 14px; }
-    .section-title { margin: 20px 0 10px; }
-    .bar { margin-bottom: 14px; }
-    .card h2 { min-height: 28px; margin-bottom: 3px; font-size: 18px; }
-    .icon { font-size: 24px; }
-    .card p {
-      margin-bottom: 7px;
-      font-size: 14px;
-      line-height: 1.35;
-    }
-    .meta { gap: 6px; }
-    .tag { padding: 1px 9px; }
-    .fav { top: 1px; right: 4px; }
-  }
+  .cell { position: relative; display: flex; min-width: 0; }
+  .cell > a { flex: 1; min-width: 0; }
 
-  /* ---------- my stats ---------- */
-  /* Tim, 2026-12-14: "I want to start being able to record data accross games". One row per game played on
-     this device (the games' shared stats kit, profile.js, unchanged); a row opens that game's own stats. */
-
-  #stats {
-    width: min(560px, calc(100vw - 24px));
-    max-height: min(680px, calc(100dvh - 48px));
-    padding: 0;
+  .card, .tile {
+    display: flex;
     flex-direction: column;
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    text-decoration: none;
+    box-shadow: var(--shadow);
+    transition: transform .16s ease, border-color .16s ease, background .16s ease;
+  }
+  .card:hover, .card:focus-visible, .tile:hover, .tile:focus-visible {
+    transform: translateY(-3px);
+    border-color: #3d4560;
+    background: var(--card-hover);
+    outline: none;
+  }
+  .card:focus-visible, .tile:focus-visible { box-shadow: var(--ring); }
+  .card:active, .tile:active { transform: scale(.97); }
+
+  .pic {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: top;
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--line);
+  }
+  /* a game with no picture yet: a plain tile with its name */
+  .nopic {
+    display: grid;
+    place-items: center;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 650;
+    line-height: 1.25;
+    color: var(--muted);
+    background: linear-gradient(135deg, #1d2232, #141824);
+  }
+
+  .card h2, .tile b {
+    display: block;
+    margin: 0;
+    padding: 8px 10px 0;
+    font-size: 15.5px;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -.01em;
+  }
+  .card .icon, .card p, .card .meta { display: none; } /* shown in the details pop-up */
+
+  .feats {
+    position: relative; align-self: flex-start; display: flex; align-items: center; gap: 8px;
+    height: 26px; margin: -32px 0 6px 6px; padding: 0 8px;
+    color: #dfe3ee; background: rgba(15,17,23,.8); border-radius: 999px;
+  }
+  .feats svg { flex: none; }
+  .card h2 { padding-bottom: 10px; }
+  .tile small { display: block; padding: 2px 10px 10px; color: var(--muted); font-size: 14px; }
+
+  /* the star: top right of the picture */
+  .fav {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+    transition: transform .16s ease;
+  }
+  .fav span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(15,17,23,.72); }
+  .fav:hover span { background: rgba(15,17,23,.9); }
+  .fav:focus-visible { outline: none; }
+  .fav:focus-visible span { box-shadow: var(--ring); }
+  .fav[aria-pressed="true"] { color: var(--accent-warm); }
+  .fav[aria-pressed="true"] path { fill: currentColor; }
+  .cell > a:hover + .fav, .cell > a:focus-visible + .fav { transform: translateY(-3px); }
+
+  /* ---------- details pop-up (tap a card) ---------- */
+
+  dialog {
     color: var(--text);
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 16px;
     box-shadow: var(--shadow);
-    overflow: hidden;
+    padding: 0;
   }
-  #stats[open] { display: flex; }
-  #stats::backdrop { background: rgba(0,0,0,.6); }
-  .st-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 4px 20px; }
-  .st-head h2 { outline: none; margin: 0; font-size: 19px; }
-  .st-x { width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer; border-radius: 10px; }
-  .st-row { display: grid; grid-template-columns: minmax(0, 1fr) 54px 54px 92px; gap: 8px; align-items: center; padding: 0 20px; min-height: 44px; text-decoration: none; font-variant-numeric: tabular-nums; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  #info { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; }
+  #info .pic { border-radius: 0; }
+  .in-body { padding: 12px 18px 16px; }
+  .in-body h2 { outline: none; display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 20px; line-height: 1.25; padding-right: 36px; }
+  .in-body p { margin: 0 0 12px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+  .in-feats { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; padding: 0; list-style: none; font-size: 14px; }
+  .in-feats li { display: flex; align-items: center; gap: 6px; }
+  .in-feats svg { color: var(--accent); }
+  .in-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; font-size: 13px; }
+  .tag { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; color: var(--muted); background: var(--bg-soft); }
+  .in-foot { display: flex; gap: 10px; }
+  .in-foot button, .in-foot a {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 16px; font: inherit; font-size: 15px; font-weight: 600;
+    border-radius: 10px; text-decoration: none; cursor: pointer;
+  }
+  .in-foot button { color: var(--text); background: var(--bg-soft); border: 1px solid var(--line); }
+  .in-foot button[aria-pressed="true"] { color: var(--accent-warm); }
+  .in-foot button[aria-pressed="true"] path { fill: currentColor; }
+  .in-foot a { flex: 1; color: var(--bg); background: var(--accent); border: 1px solid var(--accent); }
+  .x {
+    position: absolute; top: 6px; right: 6px; width: 44px; height: 44px;
+    border: 0; background: none; color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer; border-radius: 10px;
+  }
+  #info .x { color: #fff; }
+  #info .x span { display: grid; place-items: center; width: 34px; height: 34px; margin: auto; border-radius: 50%; background: rgba(15,17,23,.72); }
+  .x:focus-visible, .in-foot :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- Me ---------- */
+  /* My stats (Tim, 2026-12-14: "I want to start being able to record data accross games"), moved into the Me tab
+     2026-12-18. Reads what the games keep on this same address (the shared stats kit, profile.js, unchanged). */
+
+  #me-account:empty { display: none; } /* the sign-in goes here (next step) */
+  .st-row.me-empty { display: block; margin: 0; padding: 12px 16px; color: var(--muted); }
+  .nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .nums div { padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .nums b { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .nums small { color: var(--muted); font-size: 13px; }
+  .me-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .panel h3 { margin: 0; padding: 10px 16px 4px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .chart { display: block; width: 100%; height: auto; padding: 4px 12px 10px; }
+  .chart text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+
+  .st-row { display: grid; grid-template-columns: minmax(0, 1fr) 54px 64px 52px 84px; gap: 8px; align-items: center; padding: 0 16px; min-height: 44px; text-decoration: none; font-variant-numeric: tabular-nums; }
   .st-row > :not(:first-child) { text-align: right; }
   .st-row small { color: var(--muted); font-size: 13px; }
+  .st-row .ch-m { display: none; }
   .st-cols { min-height: 28px; color: var(--muted); font-size: 13px; }
   .st-sum { font-weight: 650; border-bottom: 1px solid var(--line); }
-  #st-list { overflow-y: auto; overscroll-behavior: contain; }
   #st-list .st-row + .st-row { border-top: 1px solid var(--line); }
   #st-list .st-row:hover { background: var(--card-hover); }
-  #st-list .st-row:focus-visible, .st-x:focus-visible, .st-foot button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .st-foot { display: flex; align-items: center; gap: 8px; padding: 10px 20px 14px; border-top: 1px solid var(--line); }
+  #st-list .st-row:focus-visible, .st-foot button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .up { color: #5fd38d; } .down { color: #f08a7e; }
+  .st-foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--line); }
   .st-foot button { padding: 8px 16px; font: inherit; font-size: 14px; color: var(--text); background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
   .st-foot span { margin-left: auto; color: var(--muted); font-size: 13px; text-align: right; }
-  @media (max-width: 560px) { .st-row { grid-template-columns: minmax(0, 1fr) 48px 44px 84px; padding: 0 14px; } .st-foot { padding: 10px 14px 12px; } .st-head { padding-left: 14px; } }
+
+  @media (min-width: 900px) {
+    .me-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  }
 
   /* ---------- footer ---------- */
 
   footer {
-    margin-top: 64px;
-    padding-top: 28px;
+    margin-top: 56px;
+    padding-top: 24px;
     border-top: 1px solid var(--line);
     color: var(--muted);
     font-size: 14px;
   }
-
   footer a { color: var(--accent); text-decoration: none; }
   footer a:hover { text-decoration: underline; }
 
+  /* ---------- phone ---------- */
+
+  @media (max-width: 800px) {
+    .top { padding: 8px 16px; margin: 0 -16px 16px; gap: 8px; }
+    .top .search { flex: 1 1 100%; }
+    /* tabs: a bar at the bottom of the screen */
+    .tabs {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+      gap: 0; padding: 0 0 env(safe-area-inset-bottom); border: 0; border-top: 1px solid var(--line); border-radius: 0;
+      background: rgba(22,25,35,.97);
+    }
+    .tabs a { flex: 1; flex-direction: column; justify-content: center; gap: 2px; min-height: 54px; padding: 4px 0; font-size: 12px; border-radius: 0; }
+    .tabs a[aria-current="page"] { background: none; color: var(--accent); }
+    body { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+    body[data-view="me"] .top { padding: 0; margin: 0; border: 0; }
+  }
+
+  @media (max-width: 560px) {
+    .wrap { padding: 0 16px 32px; }
+    header { padding-top: 12px; }
+    .eyebrow { margin-bottom: 2px; }
+    h1 { margin-bottom: 6px; font-size: 30px; }
+    .lede { font-size: 15px; line-height: 1.4; margin-bottom: 8px; }
+    .grid, .tiles { gap: 10px; }
+    .section-title { margin: 20px 0 8px; }
+    #continue { margin-bottom: 20px; }
+    .card h2, .tile b { padding: 6px 9px 0; font-size: 15px; }
+    .card h2 { padding-bottom: 8px; }
+    .jump { gap: 5px; }
+    .jump button { padding: 3px 9px; font-size: 13.5px; }
+    .tile small { padding: 0 9px 8px; font-size: 13.5px; }
+    .nums { gap: 6px; margin-bottom: 12px; }
+    .nums div { padding: 6px 8px; }
+    .nums b { font-size: 20px; }
+    .nums small { font-size: 12px; }
+    .st-row { grid-template-columns: minmax(0, 1fr) 46px 58px 40px; gap: 6px; padding: 4px 12px; }
+    .st-row .ch { display: none; }
+    .st-row .ch-m { display: block; line-height: 1.3; }
+    .st-foot { padding: 10px 12px 12px; }
+    #info { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 16px 16px 0 0; border-bottom: 0; max-height: 92dvh; }
+    .in-body { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .card, .fav { transition: none; }
-    .card:hover { transform: none; }
-    .card:hover + .fav, .card:focus-visible + .fav { transform: none; }
+    .card, .tile, .fav { transition: none; }
+    .card:hover, .tile:hover, .card:active, .tile:active { transform: none; }
+    .cell > a:hover + .fav, .cell > a:focus-visible + .fav { transform: none; }
   }
 </style>
 </head>
-<body>
+<body data-view="games">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cpu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9.5 2.5V6M14.5 2.5V6M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/></g></symbol>
+  <symbol id="i-net" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></g></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18h3"/></g></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="4" rx="1"/><path d="M5.5 11v8.5M18.5 11v8.5"/></g></symbol>
+</svg>
 <div class="wrap">
 
   <header>
@@ -343,30 +406,36 @@
     </p>
   </header>
 
-  <div class="bar">
+  <div class="top">
+    <nav class="tabs" aria-label="Pages">
+      <a href="#games" id="tab-games" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></g></svg>Games</a>
+      <a href="#me" id="tab-me"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></g></svg>Me</a>
+    </nav>
     <input class="search" id="search" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off" enterkeyhint="search">
-    <nav class="jump" aria-label="Sections">
-      <button type="button" id="st-open" hidden>My stats</button>
-      <a href="#fav-title" hidden>Favorites</a>
-      <a href="#cards">Card</a>
-      <a href="#board">Board</a>
-      <a href="#classic">Classic</a>
-      <a href="#party">Party</a>
-      <a href="#mini">Mini</a>
-      <a href="#dice">Dice &amp; AI</a>
+    <nav class="jump" aria-label="Categories">
+      <button type="button" data-cat="cards" aria-pressed="false">Card</button>
+      <button type="button" data-cat="board" aria-pressed="false">Board</button>
+      <button type="button" data-cat="classic" aria-pressed="false">Classic</button>
+      <button type="button" data-cat="party" aria-pressed="false">Party</button>
+      <button type="button" data-cat="mini" aria-pressed="false">Mini</button>
+      <button type="button" data-cat="dice" aria-pressed="false">Dice &amp; AI</button>
     </nav>
   </div>
 
+  <div id="v-games">
   <main>
-  <p class="no-match" id="no-match">No games match.</p>
+  <section id="continue" aria-labelledby="cont-title" hidden>
+    <h2 class="section-title" id="cont-title">Continue</h2>
+    <div class="tiles" id="cont-grid"></div>
+  </section>
 
-  <h2 class="section-title" id="fav-title" hidden>Favorites</h2>
-  <section class="grid" id="fav-grid" hidden></section>
+  <p class="no-match" id="no-match">No games match.</p>
 
   <h2 class="section-title" id="cards">Card games</h2>
   <section class="grid">
 
-    <a class="card" href="https://timothyhadfield.github.io/score-pad/">
+    <a class="card" href="https://timothyhadfield.github.io/score-pad/" data-f="table">
+      <img class="pic" src="img/games/score-pad.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">📝</span> Score Pad</h2>
       <p>
         Score sheets for the real table: Phase 10, Five Crowns, Rook, Canasta, Farkle, Scrabble,
@@ -380,7 +449,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/dominion/">
+    <a class="card" href="https://timothyhadfield.github.io/dominion/" data-f="cpu net">
+      <img class="pic" src="img/games/dominion.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">👑</span> Dominion</h2>
       <p>
         Play the Dominion base game against measured computers or friends online, with live
@@ -393,7 +463,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/cover-your-assets/">
+    <a class="card" href="https://timothyhadfield.github.io/cover-your-assets/" data-f="cpu net table">
+      <img class="pic" src="img/games/cover-your-assets.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">💰</span> Cover Your Assets</h2>
       <p>
         Collect pairs, steal stacks and race to $1,000,000 against computers or friends online,
@@ -406,7 +477,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/texas-holdem/">
+    <a class="card" href="https://timothyhadfield.github.io/texas-holdem/" data-f="cpu net table">
+      <img class="pic" src="img/games/texas-holdem.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🂡</span> Texas Hold'em</h2>
       <p>
         Odds for any hand, computers with measured strength, study your decisions, and a
@@ -419,7 +491,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/skull-king/">
+    <a class="card" href="https://timothyhadfield.github.io/skull-king/" data-f="cpu net table">
+      <img class="pic" src="img/games/skull-king.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🏴‍☠️</span> Skull King</h2>
       <p>
         Skull King scorekeeper, bid-odds advisor, and the full game vs computers or friends
@@ -432,7 +505,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/hearts-spades/">
+    <a class="card" href="https://timothyhadfield.github.io/hearts-spades/" data-f="cpu net table">
+      <img class="pic" src="img/games/hearts-spades.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">♥️</span> Hearts &amp; Spades</h2>
       <p>
         Play Hearts and Spades against computers you can measure, with study helpers, online
@@ -445,7 +519,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/exploding-kittens/">
+    <a class="card" href="https://timothyhadfield.github.io/exploding-kittens/" data-f="cpu net">
+      <img class="pic" src="img/games/exploding-kittens.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">💣</span> Exploding Kittens</h2>
       <p>
         Play Exploding Kittens against computers or friends, with exact odds that the next card
@@ -458,7 +533,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/cribbage/">
+    <a class="card" href="https://timothyhadfield.github.io/cribbage/" data-f="cpu net">
+      <img class="pic" src="img/games/cribbage.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">♠️</span> Cribbage</h2>
       <p>
         Two-player cribbage to 121 against a computer that searches every possible discard
@@ -472,7 +548,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/venture-lab/">
+    <a class="card" href="https://timothyhadfield.github.io/venture-lab/" data-f="">
+      <img class="pic" src="img/games/venture-lab.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🃏</span> Venture Lab</h2>
       <p>
         A perfect-information board for studying Venture positions: the draw pile laid out in
@@ -491,7 +568,8 @@
   <h2 class="section-title" id="board">Board games</h2>
   <section class="grid">
 
-    <a class="card" href="https://timothyhadfield.github.io/monopoly/">
+    <a class="card" href="https://timothyhadfield.github.io/monopoly/" data-f="cpu net table">
+      <img class="pic" src="img/games/monopoly.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🎩</span> Monopoly</h2>
       <p>
         Exact Monopoly landing odds, a real-table money companion, a fair-trade meter, and full
@@ -504,7 +582,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/ticket-to-ride/">
+    <a class="card" href="https://timothyhadfield.github.io/ticket-to-ride/" data-f="cpu net table">
+      <img class="pic" src="img/games/ticket-to-ride.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🚂</span> Ticket to Ride</h2>
       <p>
         Ticket to Ride on six maps: track a real game, play computers whose strength is
@@ -517,7 +596,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/carcassonne/">
+    <a class="card" href="https://timothyhadfield.github.io/carcassonne/" data-f="cpu net table">
+      <img class="pic" src="img/games/carcassonne.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🏰</span> Carcassonne</h2>
       <p>
         Carcassonne with the River and Inns &amp; Cathedrals: play computers or friends online,
@@ -530,7 +610,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/risk/">
+    <a class="card" href="https://timothyhadfield.github.io/risk/" data-f="cpu net">
+      <img class="pic" src="img/games/risk.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🌍</span> Risk</h2>
       <p>
         Play Risk against measured computers or friends online, with exact battle odds on every
@@ -543,7 +624,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/pandemic/">
+    <a class="card" href="https://timothyhadfield.github.io/pandemic/" data-f="cpu net table">
+      <img class="pic" src="img/games/pandemic.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🦠</span> Pandemic</h2>
       <p>
         Save the world with computer teammates or friends, with exact infection odds every turn
@@ -556,7 +638,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/splendor/">
+    <a class="card" href="https://timothyhadfield.github.io/splendor/" data-f="cpu net">
+      <img class="pic" src="img/games/splendor.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">💎</span> Splendor</h2>
       <p>
         Play Splendor (and the Cities variant) against measured computers or friends online,
@@ -569,7 +652,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/evolution/">
+    <a class="card" href="https://timothyhadfield.github.io/evolution/" data-f="cpu net">
+      <img class="pic" src="img/games/evolution.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🦎</span> Evolution</h2>
       <p>
         Grow species, feed them at the watering hole, and out-evolve computers or friends, with
@@ -582,7 +666,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/seven-wonders/">
+    <a class="card" href="https://timothyhadfield.github.io/seven-wonders/" data-f="cpu net table">
+      <img class="pic" src="img/games/seven-wonders.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🏛️</span> 7 Wonders</h2>
       <p>
         Draft against measured computers or friends online in 7 Wonders (1st or 2nd edition),
@@ -595,7 +680,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/king-of-tokyo/">
+    <a class="card" href="https://timothyhadfield.github.io/king-of-tokyo/" data-f="cpu net">
+      <img class="pic" src="img/games/king-of-tokyo.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🦖</span> King of Tokyo</h2>
       <p>
         Smash Tokyo against measured computers or friends online, with the best dice to keep,
@@ -608,7 +694,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/catan-statistics/">
+    <a class="card" href="https://timothyhadfield.github.io/catan-statistics/" data-f="cpu net table">
+      <img class="pic" src="img/games/catan-statistics.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🎲</span> Catan</h2>
       <p>
         Settle, trade and build against measured computers or friends online, with spot odds on
@@ -626,7 +713,8 @@
   <h2 class="section-title" id="classic">Classic games</h2>
   <section class="grid">
 
-    <a class="card" href="https://timothyhadfield.github.io/clue/">
+    <a class="card" href="https://timothyhadfield.github.io/clue/" data-f="cpu net table">
+      <img class="pic" src="img/games/clue.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🔍</span> Clue</h2>
       <p>
         Play Clue against computers that count every possible deal, or let your phone keep the
@@ -639,7 +727,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/battleship/">
+    <a class="card" href="https://timothyhadfield.github.io/battleship/" data-f="cpu net">
+      <img class="pic" src="img/games/battleship.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🚢</span> Battleship</h2>
       <p>
         Play Battleship against computers with measured strength or friends online, with a live
@@ -652,7 +741,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/connect-four/">
+    <a class="card" href="https://timothyhadfield.github.io/connect-four/" data-f="cpu net">
+      <img class="pic" src="img/games/connect-four.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🔴</span> Connect Four</h2>
       <p>
         Play Connect Four (with Pop Out and five board sizes) against measured computers or
@@ -665,7 +755,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/stratego/">
+    <a class="card" href="https://timothyhadfield.github.io/stratego/" data-f="cpu net">
+      <img class="pic" src="img/games/stratego.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🎖️</span> Stratego</h2>
       <p>
         Play Stratego against measured computers or friends online, with live odds for every
@@ -678,7 +769,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/checkers/">
+    <a class="card" href="https://timothyhadfield.github.io/checkers/" data-f="cpu net">
+      <img class="pic" src="img/games/checkers.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🏁</span> Checkers</h2>
       <p>
         Play checkers and draughts in five rule sets against measured computers, with a coach
@@ -691,7 +783,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/reversi/">
+    <a class="card" href="https://timothyhadfield.github.io/reversi/" data-f="cpu phone">
+      <img class="pic" src="img/games/reversi.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">⚫</span> Reversi</h2>
       <p>
         Flip discs on 8×8 or 6×6 against measured computers. See the number for every move,
@@ -704,7 +797,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/backgammon/">
+    <a class="card" href="https://timothyhadfield.github.io/backgammon/" data-f="cpu phone">
+      <img class="pic" src="img/games/backgammon.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🎲</span> Backgammon</h2>
       <p>
         Backgammon against four measured computers, with the exact odds on every blot while
@@ -717,7 +811,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/mancala/">
+    <a class="card" href="https://timothyhadfield.github.io/mancala/" data-f="cpu phone">
+      <img class="pic" src="img/games/mancala.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🫘</span> Mancala</h2>
       <p>
         Kalah against four measured computers, with every pit's value shown as you play.
@@ -734,7 +829,8 @@
   <h2 class="section-title" id="party">Party &amp; hidden-role</h2>
   <section class="grid">
 
-    <a class="card" href="https://timothyhadfield.github.io/codenames/">
+    <a class="card" href="https://timothyhadfield.github.io/codenames/" data-f="cpu net table">
+      <img class="pic" src="img/games/codenames.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🗝️</span> Codenames</h2>
       <p>
         Codenames at the table or vs the computer: seeded boards with a spymaster key, clue risk
@@ -747,7 +843,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/mystery-face/" data-k="guess who faces characters celebrities">
+    <a class="card" href="https://timothyhadfield.github.io/mystery-face/" data-k="guess who faces characters celebrities" data-f="net phone">
+      <span class="pic nopic" aria-hidden="true">Guess Whos</span>
       <h2><span class="icon" aria-hidden="true">🕵️</span> Guess Whos</h2>
       <p>
         Ask yes/no questions to guess your friend's mystery face: movie characters, athletes,
@@ -760,7 +857,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/clocktower/">
+    <a class="card" href="https://timothyhadfield.github.io/clocktower/" data-f="cpu net table">
+      <img class="pic" src="img/games/clocktower.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🕰️</span> Blood on the Clocktower</h2>
       <p>
         Track claims and votes to see who's likely the Demon, play Trouble Brewing against
@@ -773,7 +871,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/coup/">
+    <a class="card" href="https://timothyhadfield.github.io/coup/" data-f="cpu net">
+      <img class="pic" src="img/games/coup.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🗡️</span> Coup</h2>
       <p>
         Play Coup against measured computers or friends online, with live odds that every claim
@@ -786,7 +885,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/werewolf/">
+    <a class="card" href="https://timothyhadfield.github.io/werewolf/" data-f="cpu net table">
+      <img class="pic" src="img/games/werewolf.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🐺</span> Werewolf / Mafia</h2>
       <p>
         Werewolf and Mafia with no moderator: a narrated table game, live wolf odds, and online
@@ -799,7 +899,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/secret-hitler-companion/">
+    <a class="card" href="https://timothyhadfield.github.io/secret-hitler-companion/" data-f="cpu net table">
+      <img class="pic" src="img/games/secret-hitler-companion.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🕵️</span> Secret Hitler Companion</h2>
       <p>
         A table companion for Secret Hitler. Randomizes seating, tracks the boards and piles,
@@ -813,7 +914,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/wavelength/">
+    <a class="card" href="https://timothyhadfield.github.io/wavelength/" data-f="net phone">
+      <img class="pic" src="img/games/wavelength.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🌊</span> Wavelength</h2>
       <p>
         The party game where a psychic gives a one-word clue and their team guesses where the
@@ -831,7 +933,8 @@
   <h2 class="section-title" id="mini">Mini games</h2>
   <section class="grid">
 
-    <a class="card" href="https://timothyhadfield.github.io/bottle-pour/">
+    <a class="card" href="https://timothyhadfield.github.io/bottle-pour/" data-f="cpu phone">
+      <img class="pic" src="img/games/bottle-pour.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🥤</span> Bottle Pour</h2>
       <p>
         Two players, one phone: pour at the same time. Most water without spilling wins the round, but the bottle has to last. First to 5, or play the computer.
@@ -843,7 +946,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/same-word/">
+    <a class="card" href="https://timothyhadfield.github.io/same-word/" data-f="net phone">
+      <img class="pic" src="img/games/same-word.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">💬</span> Same Word</h2>
       <p>
         Say a word at the same time, then a word that links them, until enough of you match. Online or on one phone.
@@ -855,7 +959,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/dont-say-it/">
+    <a class="card" href="https://timothyhadfield.github.io/dont-say-it/" data-f="net">
+      <img class="pic" src="img/games/dont-say-it.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🙊</span> Don't Say the Same Word</h2>
       <p>
         Everyone gets the same category and types a word in secret. Say the same one and you all lose. How many rounds can you last?
@@ -867,7 +972,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/word-ladder/">
+    <a class="card" href="https://timothyhadfield.github.io/word-ladder/" data-f="net">
+      <img class="pic" src="img/games/word-ladder.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🪜</span> Word Ladder</h2>
       <p>
         Get from one 4-letter word to another, one letter at a time. Daily puzzle, alone or together with a friend.
@@ -879,7 +985,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/one-word-hints/">
+    <a class="card" href="https://timothyhadfield.github.io/one-word-hints/" data-f="net">
+      <img class="pic" src="img/games/one-word-hints.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">💡</span> One Word Hints</h2>
       <p>
         Give one-word hints until they guess the secret word. Fewest hints wins together, or most points with friends.
@@ -891,7 +998,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/forehead-word/">
+    <a class="card" href="https://timothyhadfield.github.io/forehead-word/" data-f="net phone">
+      <img class="pic" src="img/games/forehead-word.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🤔</span> Forehead Word</h2>
       <p>
         Everyone sees your word but you. Ask yes/no questions, then guess it. Online or on one phone.
@@ -903,7 +1011,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/poison-pick/">
+    <a class="card" href="https://timothyhadfield.github.io/poison-pick/" data-f="phone">
+      <img class="pic" src="img/games/poison-pick.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🍬</span> Poison Pick</h2>
       <p>
         Secretly poison one treat for your friend, then take turns eating. Eat the one picked for you and they score. First to 3.
@@ -915,7 +1024,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/can-i-bring/">
+    <a class="card" href="https://timothyhadfield.github.io/can-i-bring/" data-f="net phone">
+      <img class="pic" src="img/games/can-i-bring.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🧺</span> Can I Bring?</h2>
       <p>
         Guess the secret word rule by asking what you can bring. One phone, solo or online.
@@ -932,7 +1042,8 @@
   <h2 class="section-title" id="dice">Dice &amp; AI experiments</h2>
   <section class="grid">
 
-    <a class="card" href="https://timothyhadfield.github.io/bank/">
+    <a class="card" href="https://timothyhadfield.github.io/bank/" data-f="cpu phone">
+      <span class="pic nopic" aria-hidden="true">Bank</span>
       <h2><span class="icon" aria-hidden="true">🎲</span> Bank</h2>
       <p>
         The real Bank dice game for 2 to 8 players: push your luck against computers built from
@@ -945,7 +1056,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/yacht-dice/">
+    <a class="card" href="https://timothyhadfield.github.io/yacht-dice/" data-f="cpu table">
+      <img class="pic" src="img/games/yacht-dice.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">⛵</span> Yacht</h2>
       <p>
         Yacht, Yatzy and Generala, solved exactly: play against a perfect computer, or score
@@ -958,7 +1070,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/bank-evolution/">
+    <a class="card" href="https://timothyhadfield.github.io/bank-evolution/" data-f="">
+      <img class="pic" src="img/games/bank-evolution.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🧬</span> BANK Game Evolution</h2>
       <p>
         Species of BANK players, each with its own risk appetite, thrown into a tournament
@@ -972,7 +1085,8 @@
       </div>
     </a>
 
-    <a class="card" href="https://timothyhadfield.github.io/bank-ai-trainer/">
+    <a class="card" href="https://timothyhadfield.github.io/bank-ai-trainer/" data-f="">
+      <img class="pic" src="img/games/bank-ai-trainer.jpg" width="480" height="300" loading="lazy" alt="">
       <h2><span class="icon" aria-hidden="true">🤖</span> BANK AI Trainer</h2>
       <p>
         The same dice game, approached differently: a reinforcement-learning agent trained with
@@ -995,206 +1109,307 @@
       browse them all on <a href="https://github.com/TimothyHadfield">GitHub</a>.
     </p>
   </footer>
+  </div>
+
+  <section id="v-me" aria-label="Me" hidden>
+    <div id="me-account"></div>
+    <div class="nums" id="me-nums"></div>
+    <div class="me-grid">
+      <div class="panel">
+        <h3>My stats</h3>
+        <div class="st-row st-cols"><span>Game</span><span>Played</span><span>Won</span><span>Streak</span><span class="ch">Challenge</span></div>
+        <div class="st-row st-sum" id="st-sum"></div>
+        <div id="st-list"></div>
+        <div class="st-foot"><button type="button" id="st-export">Export</button><button type="button" id="st-import">Import</button><input type="file" id="st-file" accept="application/json,.json" hidden><span id="st-msg">This device only</span></div>
+      </div>
+      <div class="panel" id="me-week">
+        <h3>Games per week</h3>
+        <svg class="chart" id="me-chart" viewBox="0 0 360 132" role="img" aria-label="Games played each week, last 12 weeks"></svg>
+      </div>
+    </div>
+  </section>
 
 </div>
 
-<dialog id="stats" aria-labelledby="st-title">
-  <div class="st-head"><h2 id="st-title" tabindex="-1" autofocus>My stats</h2><button type="button" class="st-x" id="st-close" aria-label="Close">&times;</button></div>
-  <div class="st-row st-cols"><span>Game</span><span>Played</span><span>Won</span><span>Challenge</span></div>
-  <div class="st-row st-sum" id="st-sum"></div>
-  <div id="st-list"></div>
-  <div class="st-foot"><button type="button" id="st-export">Export</button><button type="button" id="st-import">Import</button><input type="file" id="st-file" accept="application/json,.json" hidden><span id="st-msg">This device only</span></div>
+<dialog id="info" aria-labelledby="in-name">
+  <div id="in-pic"></div>
+  <button type="button" class="x" id="in-x" aria-label="Close"><span>&times;</span></button>
+  <div class="in-body">
+    <h2 id="in-name" tabindex="-1" autofocus></h2>
+    <p id="in-text"></p>
+    <ul class="in-feats" id="in-feats"></ul>
+    <div class="in-tags" id="in-tags"></div>
+    <div class="in-foot"><button type="button" id="in-fav" aria-pressed="false"></button><a id="in-go" href="#">Open →</a></div>
+  </div>
 </dialog>
 
 <script src="profile.js?v=2"></script>
 <script>
-  // My stats (Tim, 2026-12-14): every game's results on this device, from the games' shared stats kit. All the
-  // games live on this same address, so the browser keeps their results in one place and this page can read them.
+  // The hub (redesign 2026-12-18; Tim: "make the layout of the board and card games menu and whatnot a lot better
+  // ... no pictures or anything like that ... more account-based so have like game data and whatnot in the menu").
+  //  - Picture cards: tap one for its description, what it can do, and Open.
+  //  - Continue: the games last played on this device, then the starred ones.
+  //  - Two tabs, Games and Me (#me). Me holds My stats (Tim, 2026-12-14: "I want to start being able to record
+  //    data accross games"), read from the games' shared stats kit (profile.js, unchanged) on this same address.
+  //  - Search (2026-11-06) by title, text, tags and data-k; category chips filter.
+  //  - Favorites (2026-11-30): "allow the user to favorite specific games so they show up at the top every time
+  //    and you can quickly find them." localStorage 'hub:favorites:v1' = the starred cards' links, in order.
   (function () {
-    var P = window.Profile, $ = function (id) { return document.getElementById(id); }, box = $('stats');
-    if (!P || !P.allGames || !box.showModal) return;
-    // the kit's game name -> its site, where the two differ
-    var SITE = { catan: 'catan-statistics/?stats', holdem: 'texas-holdem/?stats', hearts: 'hearts-spades/?stats#hearts', spades: 'hearts-spades/?stats#spades', 'secret-hitler': 'secret-hitler-companion/?stats' };
-    var NAME = { hearts: 'Hearts', spades: 'Spades', werewolf: 'Werewolf', clocktower: 'Clocktower', 'secret-hitler': 'Secret Hitler' };
+    var $ = function (id) { return document.getElementById(id); };
+    var P = window.Profile;
+    var KEY = 'hub:favorites:v1', ROOT = 'https://timothyhadfield.github.io/';
     var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
-    var pct = function (w, g) { return g ? Math.round(100 * w / g) + '%' : '–'; };
-    var cells = function (n, d, w, c) { return '<span>' + n + '</span><span>' + pct(w, d) + '</span><span>' + (c.g ? pct(c.w, c.g) + ' <small>of ' + c.g + '</small>' : '–') + '</span>'; };
-    function games() {
-      var out = [];
-      P.allGames().forEach(function (q) {
-        var to = SITE[q.game] || q.game + '/?stats', site = to.split('/')[0];
-        var card = document.querySelector('main .card[href$=".github.io/' + site + '/"]');
-        if (card) out.push({ q: q, to: '/' + to, name: NAME[q.game] || card.querySelector('h2').lastChild.textContent.trim() }); // only games on this page
+    var norm = function (s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
+    var FEAT = { cpu: 'vs computer', net: 'Online', phone: 'One phone', table: 'Real table' };
+    var icon = function (k, s) { return '<svg width="' + s + '" height="' + s + '" aria-hidden="true"><use href="#i-' + k + '"/></svg>'; };
+    var STAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+    var raw = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+
+    // ---------- favorites ----------
+    var read = function () { var v = raw(KEY); return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; };
+    var write = function (list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
+    var favs = read();
+    var isFav = function (c) { return favs.indexOf(c.id) >= 0; };
+    function setStar(btn, c) {
+      var on = isFav(c);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', (on ? 'Remove favorite: ' : 'Favorite: ') + c.name);
+      btn.title = on ? 'Remove favorite' : 'Favorite';
+    }
+
+    // ---------- one cell per card: the card, its star, its icons ----------
+    var byId = {};
+    var cells = [].slice.call(document.querySelectorAll('main .grid .card')).map(function (card) {
+      var el = document.createElement('div');
+      el.className = 'cell';
+      card.parentNode.insertBefore(el, card);
+      el.appendChild(card);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fav';
+      btn.innerHTML = '<span>' + STAR + '</span>';
+      el.appendChild(btn);
+      var f = (card.dataset.f || '').split(' ').filter(function (k) { return FEAT[k]; });
+      var h = card.querySelector('h2');
+      if (f.length) { // small icons on the picture's lower corner; their words are in the pop-up
+        var row = document.createElement('span');
+        row.className = 'feats';
+        row.innerHTML = f.map(function (k) { return icon(k, 17); }).join('');
+        row.title = f.map(function (k) { return FEAT[k]; }).join(' · ');
+        card.insertBefore(row, h);
+      }
+      var c = {
+        el: el, btn: btn, card: card, f: f, id: card.getAttribute('href'),
+        slug: card.getAttribute('href').split('/')[3],
+        sec: el.parentNode.previousElementSibling.id,
+        name: h.lastChild.textContent.trim(),
+        emoji: h.querySelector('.icon').textContent,
+        text: norm(card.textContent + ' ' + (card.dataset.k || '') + ' ' + f.map(function (k) { return FEAT[k]; }).join(' '))
+      };
+      c.text += ' ' + c.name.toLowerCase().replace(/[^a-z0-9]+/g, ''); // "holdem" finds Hold'em
+      byId[c.id] = c;
+      btn.addEventListener('click', function () { toggle(c); });
+      card.addEventListener('click', function (e) {
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !info.showModal) return; // new tab etc.: just the link
+        e.preventDefault();
+        openInfo(c);
       });
-      return out;
+      return c;
+    });
+
+    // ---------- details pop-up ----------
+    var info = $('info'), shown = null;
+    function openInfo(c) {
+      shown = c;
+      var pic = c.card.querySelector('.pic').cloneNode(true);
+      pic.removeAttribute('loading');
+      $('in-pic').replaceChildren(pic);
+      $('in-name').innerHTML = '<span aria-hidden="true">' + esc(c.emoji) + '</span>' + esc(c.name);
+      $('in-text').textContent = c.card.querySelector('p').textContent.replace(/\s+/g, ' ').trim();
+      $('in-feats').innerHTML = c.f.map(function (k) { return '<li>' + icon(k, 18) + FEAT[k] + '</li>'; }).join('');
+      $('in-feats').hidden = !c.f.length;
+      $('in-tags').innerHTML = [].map.call(c.card.querySelectorAll('.tag'), function (t) { return '<span class="tag">' + esc(t.textContent) + '</span>'; }).join('');
+      $('in-go').href = c.id;
+      infoStar();
+      info.showModal();
+      info.scrollTop = 0;
     }
-    function draw() {
-      var list = games(), t = { n: 0, d: 0, w: 0, c: { g: 0, w: 0 } };
-      $('st-open').hidden = !list.length;
-      list.forEach(function (x) { var q = x.q; t.n += q.games; t.d += q.decided; t.w += q.wins; t.c.g += q.challenge.g; t.c.w += q.challenge.w; });
-      $('st-sum').innerHTML = '<span>All games</span>' + cells(t.n, t.d, t.w, t.c);
-      $('st-list').innerHTML = list.map(function (x) { return '<a class="st-row" href="' + esc(x.to) + '"><span>' + esc(x.name) + '</span>' + cells(x.q.games, x.q.decided, x.q.wins, x.q.challenge) + '</a>'; }).join('');
+    function infoStar() {
+      if (!shown) return;
+      var b = $('in-fav'), on = isFav(shown);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.innerHTML = STAR + (on ? 'Starred' : 'Star');
     }
-    $('st-open').addEventListener('click', function () { draw(); $('st-msg').textContent = 'This device only'; box.showModal(); });
-    $('st-close').addEventListener('click', function () { box.close(); });
-    box.addEventListener('click', function (e) { if (e.target === box) box.close(); }); // a tap outside
+    $('in-fav').addEventListener('click', function () { if (shown) toggle(shown); });
+    $('in-x').addEventListener('click', function () { info.close(); });
+    info.addEventListener('click', function (e) { if (e.target === info) info.close(); }); // a tap outside
+
+    // ---------- what this device has played (the stats kit) ----------
+    var SLUG = { catan: 'catan-statistics', holdem: 'texas-holdem', hearts: 'hearts-spades', spades: 'hearts-spades', 'secret-hitler': 'secret-hitler-companion' };
+    var HASH = { hearts: '#hearts', spades: '#spades' };
+    var NAME = { hearts: 'Hearts', spades: 'Spades', werewolf: 'Werewolf', clocktower: 'Clocktower', 'secret-hitler': 'Secret Hitler' };
+    function played() {
+      var out = [];
+      try {
+        if (P && P.allGames) P.allGames().forEach(function (q) {
+          var slug = SLUG[q.game] || q.game, c = byId[ROOT + slug + '/'];
+          if (c) out.push({ q: q, c: c, to: '/' + slug + '/?stats' + (HASH[q.game] || ''), name: NAME[q.game] || c.name });  // only games on this page
+        });
+      } catch (e) {}
+      return out; // newest first
+    }
+
+    // ---------- Continue: last played, then starred ----------
+    function ago(t) {
+      if (!t) return 'Played';
+      var a = new Date(), b = new Date(t * 1000);
+      var d = Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5);
+      if (d <= 0) return 'Played today';
+      if (d === 1) return 'Played yesterday';
+      if (d < 14) return 'Played ' + d + ' days ago';
+      return 'Played ' + b.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+    var tiles = [];
+    function drawContinue() {
+      var seen = {};
+      tiles = [];
+      played().forEach(function (x) { if (tiles.length < 2 && !seen[x.c.id]) { seen[x.c.id] = 1; tiles.push({ c: x.c, sub: ago(x.q.last) }); } });
+      favs.forEach(function (id) { var c = byId[id]; if (c && !seen[id]) { seen[id] = 1; tiles.push({ c: c, sub: 'Starred' }); } });
+      $('cont-grid').innerHTML = tiles.map(function (t, i) {
+        var pic = t.c.card.querySelector('.pic').outerHTML.replace(' loading="lazy"', '');
+        return '<div class="cell"><a class="tile" href="' + esc(t.c.id) + '">' + pic + '<b>' + esc(t.c.name) + '</b><small>' + t.sub + '</small></a>' +
+          '<button type="button" class="fav" data-i="' + i + '"><span>' + STAR + '</span></button></div>';
+      }).join('');
+      [].forEach.call($('cont-grid').querySelectorAll('.fav'), function (b) { setStar(b, tiles[b.dataset.i].c); });
+    }
+    $('cont-grid').addEventListener('click', function (e) {
+      var b = e.target.closest('.fav');
+      if (b) toggle(tiles[b.dataset.i].c);
+    });
+
+    // ---------- search + category chips ----------
+    var box = $('search'), cat = '';
+    function filter() {
+      var words = norm(box.value).split(' ').filter(Boolean), shownN = 0;
+      cells.forEach(function (c) {
+        var ok = (!cat || c.sec === cat) && words.every(function (w) { return c.text.indexOf(w) >= 0; });
+        c.el.hidden = !ok; if (ok) shownN++;
+      });
+      document.querySelectorAll('main .grid').forEach(function (g) {
+        var any = !!g.querySelector('.cell:not([hidden])');
+        g.hidden = !any;
+        g.previousElementSibling.hidden = !any;
+      });
+      $('continue').hidden = !tiles.length || !!words.length || !!cat;
+      $('no-match').style.display = shownN ? 'none' : 'block';
+      [].forEach.call(document.querySelectorAll('.jump button'), function (b) { b.setAttribute('aria-pressed', b.dataset.cat === cat ? 'true' : 'false'); });
+    }
+    function toTop() { // results start under the bar
+      var top = document.querySelector('header').offsetHeight;
+      if (window.scrollY > top) window.scrollTo(0, top);
+    }
+    box.addEventListener('input', function () { filter(); toTop(); });
+    document.querySelector('.jump').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      cat = cat === b.dataset.cat ? '' : b.dataset.cat; // tap again for every game
+      filter(); toTop();
+    });
+
+    function placeStars() {
+      cells.forEach(function (c) { setStar(c.btn, c); });
+      drawContinue(); infoStar(); filter();
+    }
+    function toggle(c) {
+      favs = read(); // another tab may have changed the list
+      var i = favs.indexOf(c.id);
+      if (i >= 0) favs.splice(i, 1); else favs.push(c.id);
+      write(favs);
+      placeStars();
+    }
+
+    // ---------- Me ----------
+    var pct = function (w, g) { return g ? Math.round(100 * w / g) + '%' : '–'; };
+    var chal = function (c) { return c.g ? pct(c.w, c.g) + ' <small>of ' + c.g + '</small>' : '–'; };
+    var chalM = function (c) { return c.g ? '<small class="ch-m">Challenge ' + pct(c.w, c.g) + ' of ' + c.g + '</small>' : ''; }; // phone: under the name
+    function drawMe() {
+      var list = played(), t = { n: 0, d: 0, w: 0, c: { g: 0, w: 0 }, best: 0 }, logs = [];
+      var rows = list.map(function (x) {
+        var q = x.q, L = P._.cleanLog(raw('gamelog:' + q.game)), s = P._.summarize(L.g), pr = raw('profile:' + q.game) || {};
+        t.n += q.games; t.d += q.decided; t.w += q.wins; t.c.g += q.challenge.g; t.c.w += q.challenge.w;
+        t.best = Math.max(t.best, s.best, +pr.bestStreak || 0);
+        logs = logs.concat(L.g);
+        var tr = s.trend && s.trend.sure >= 0.9 ? ' <span class="up" title="Winning more lately">↑</span>' : s.trend && s.trend.sure <= 0.1 ? ' <span class="down" title="Winning less lately">↓</span>' : '';
+        var streak = s.cur > 0 ? 'W' + s.cur : s.cur < 0 ? 'L' + -s.cur : '–';
+        return '<a class="st-row" href="' + esc(x.to) + '"><span>' + esc(x.name) + chalM(q.challenge) + '</span><span>' + q.games + '</span><span>' + pct(q.wins, q.decided) + tr + '</span><span>' + streak + '</span><span class="ch">' + chal(q.challenge) + '</span></a>';
+      });
+      $('st-sum').innerHTML = '<span>All games' + chalM(t.c) + '</span><span>' + t.n + '</span><span>' + pct(t.w, t.d) + '</span><span>–</span><span class="ch">' + chal(t.c) + '</span>';
+      $('st-list').innerHTML = rows.join('') || '<p class="st-row me-empty">No games played on this device yet.</p>';
+      $('me-nums').innerHTML = [[t.n, 'Played'], [t.w, 'Won'], [pct(t.w, t.d), 'Win rate'], [t.best, 'Best streak']]
+        .map(function (v) { return '<div><b>' + v[0] + '</b><small>' + v[1] + '</small></div>'; }).join('');
+      drawWeeks(logs);
+    }
+    // Games per week, the last 12 weeks (every logged game, except a regular game left early)
+    function drawWeeks(logs) {
+      var W = 12, n = [], now = Date.now() / 1000, i;
+      for (i = 0; i < W; i++) n.push(0);
+      logs.forEach(function (q) {
+        if (q.r === 'a' && !q.c && !q.b) return;
+        var k = Math.floor((now - q.e) / 604800);
+        if (k >= 0 && k < W) n[W - 1 - k]++;
+      });
+      var max = Math.max.apply(null, n);
+      $('me-week').hidden = !max;
+      if (!max) return;
+      var svg = '', bw = 30, base = 108, top = 22;
+      svg += '<line x1="0" x2="360" y1="' + (base + .5) + '" y2="' + (base + .5) + '" stroke="#2a3042"/>';
+      n.forEach(function (v, j) {
+        var x = j * bw + 6, w = bw - 12, h = v ? Math.max(3, (base - top) * v / max) : 0, y = base - h, r = Math.min(4, h / 2, w / 2);
+        var from = new Date((now - (W - j) * 604800) * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        svg += '<g><title>Week from ' + from + ': ' + v + (v === 1 ? ' game' : ' games') + '</title>' +
+          '<rect x="' + (j * bw) + '" y="0" width="' + bw + '" height="' + base + '" fill="transparent"/>' +
+          (h ? '<path d="M' + x + ' ' + base + 'V' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ' ' + y + ' ' + (x + w) + ' ' + (y + r) + 'V' + base + 'Z" fill="#6ea8fe"/>' : '') +
+          (v === max ? '<text x="' + (x + w / 2) + '" y="' + (y - 5) + '" text-anchor="middle">' + v + '</text>' : '') + '</g>';
+      });
+      svg += '<text x="0" y="126">12 weeks ago</text><text x="360" y="126" text-anchor="end">This week</text>';
+      $('me-chart').innerHTML = svg;
+    }
     $('st-export').addEventListener('click', function () {
+      if (!P || !P.exportAll) return;
       var a = document.createElement('a'), u = URL.createObjectURL(new Blob([P.exportAll()], { type: 'application/json' }));
       a.href = u; a.download = 'all-games-stats.json'; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
     });
     $('st-import').addEventListener('click', function () { $('st-file').click(); });
     $('st-file').addEventListener('change', function () {
-      var f = this.files[0]; this.value = ''; if (!f) return;
-      f.text().then(function (t) { var r = P.import(t); draw(); $('st-msg').textContent = r.ok ? (r.added || 0) + ' games added' : r.error; });
-    });
-    window.addEventListener('storage', draw);
-    window.addEventListener('pageshow', draw); // back from a game
-    draw();
-  })();
-</script>
-<script>
-  // Search games (Tim, 2026-11-06): filters cards by title, text, tags and extra keywords (data-k)
-  //
-  // Favorites (Tim, 2026-11-30): "allow the user to favorite specific games so they show up at
-  // the top every time and you can quickly find them." Each card gets a star. Starred games move
-  // into a Favorites section above the others, in the order they were starred, and go back to
-  // their own place when unstarred. The list is kept in this browser only (no accounts):
-  // localStorage 'hub:favorites:v1' = an array of the cards' links.
-  (function () {
-    var KEY = 'hub:favorites:v1';
-    var box = document.getElementById('search');
-    var none = document.getElementById('no-match');
-    var favGrid = document.getElementById('fav-grid');
-    var norm = function (s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
-    var STAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
-
-    var read = function () {
-      try {
-        var v = JSON.parse(localStorage.getItem(KEY) || '[]');
-        return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : [];
-      } catch (e) { return []; }
-    };
-    var write = function (list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
-    var favs = read();
-    var isFav = function (c) { return favs.indexOf(c.id) >= 0; };
-
-    // One cell per card, in page order: the card, its star, and the section it belongs to.
-    var byId = {};
-    var cells = [].slice.call(document.querySelectorAll('main .card')).map(function (card) {
-      var el = document.createElement('div');
-      el.className = 'cell';
-      var home = card.parentNode;
-      home.insertBefore(el, card);
-      el.appendChild(card);
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'fav';
-      btn.innerHTML = STAR;
-      el.appendChild(btn);
-      var cell = {
-        el: el, btn: btn, home: home, id: card.getAttribute('href'),
-        name: card.querySelector('h2').lastChild.textContent.trim(),
-        text: norm(card.textContent + ' ' + (card.dataset.k || ''))
-      };
-      cell.text += ' ' + cell.name.toLowerCase().replace(/[^a-z0-9]+/g, ''); // "holdem" finds Hold'em
-      byId[cell.id] = cell;
-      btn.addEventListener('click', function () { toggle(cell); });
-      return cell;
+      var f = this.files[0]; this.value = ''; if (!f || !P) return;
+      f.text().then(function (t) { var r = P.import(t); refresh(); $('st-msg').textContent = r.ok ? (r.added || 0) + ' games added' : r.error; });
     });
 
-    // Favorites first, in the order they were starred; the rest back in their own sections.
-    function place() {
-      favs.forEach(function (id) { if (byId[id]) favGrid.appendChild(byId[id].el); });
-      cells.forEach(function (c) {
-        var on = isFav(c);
-        if (!on) c.home.appendChild(c.el);
-        c.btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-        c.btn.setAttribute('aria-label', (on ? 'Remove favorite: ' : 'Favorite: ') + c.name);
-        c.btn.title = on ? 'Remove favorite' : 'Favorite';
-      });
+    // ---------- tabs: #me, or the games ----------
+    var view = '';
+    function show() {
+      var v = location.hash === '#me' && P && P._ ? 'me' : 'games';
+      if (v === view) return;
+      var first = !view;
+      view = v;
+      document.body.dataset.view = v;
+      $('v-games').hidden = v !== 'games';
+      $('v-me').hidden = v !== 'me';
+      $('tab-games').setAttribute('aria-current', v === 'games' ? 'page' : 'false');
+      $('tab-me').setAttribute('aria-current', v === 'me' ? 'page' : 'false');
+      if (v === 'me') { $('st-msg').textContent = 'This device only'; drawMe(); }
+      if (!first) window.scrollTo(0, 0);
     }
+    window.addEventListener('hashchange', show);
 
-    // Search, and hiding any section (Favorites included) that has nothing to show.
-    function filter() {
-      var words = norm(box.value).split(' ').filter(Boolean);
-      var shown = 0;
-      cells.forEach(function (c) {
-        var ok = words.every(function (w) { return c.text.indexOf(w) >= 0; });
-        c.el.hidden = !ok; if (ok) shown++;
-      });
-      document.querySelectorAll('main .grid').forEach(function (g) {
-        var any = g.querySelector('.cell:not([hidden])');
-        g.hidden = !any;
-        var t = g.previousElementSibling;
-        if (t && t.classList.contains('section-title')) {
-          t.hidden = !any;
-          document.querySelector('.jump a[href="#' + t.id + '"]').hidden = !any;
-        }
-      });
-      none.style.display = shown ? 'none' : 'block';
-    }
-
-    // Cards slide to their new places instead of jumping.
-    var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function spots() {
-      return cells.map(function (c) { return c.el.hidden ? null : c.el.getBoundingClientRect(); });
-    }
-    function slide(before) {
-      if (calm) return;
-      var moved = [];
-      cells.forEach(function (c, i) {
-        if (!before[i] || c.el.hidden) return;
-        var now = c.el.getBoundingClientRect();
-        var dx = before[i].left - now.left, dy = before[i].top - now.top;
-        if (!dx && !dy) return;
-        c.el.style.transition = 'none';
-        c.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-        moved.push(c.el);
-      });
-      if (!moved.length) return;
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          moved.forEach(function (el) {
-            el.style.transition = 'transform .28s ease';
-            el.style.transform = '';
-          });
-          setTimeout(function () { moved.forEach(function (el) { el.style.transition = ''; }); }, 320);
-        });
-      });
-    }
-
-    function toggle(c) {
-      var before = spots();
-      favs = read(); // another tab may have changed the list
-      var i = favs.indexOf(c.id);
-      if (i >= 0) favs.splice(i, 1); else favs.push(c.id);
-      write(favs);
-      place();
-      filter();
-      slide(before);
-      try { c.btn.focus({ preventScroll: true }); } catch (e) {}
-    }
-
-    box.addEventListener('input', filter);
-    window.addEventListener('storage', function (e) {
-      if (e.key !== KEY && e.key !== null) return;
-      favs = read(); place(); filter();
-    });
-    // After a search the results may be above the part of the page you were looking at
-    box.addEventListener('input', function () {
-      var top = document.querySelector('header').offsetHeight;
-      if (window.scrollY > top) window.scrollTo(0, top);
-    });
-    // Jump without adding a step to the Back button
-    document.querySelector('.jump').addEventListener('click', function (e) {
-      var a = e.target.closest('a');
-      if (!a) return;
-      e.preventDefault();
-      document.getElementById(a.hash.slice(1)).scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
-    });
-    place();
-    filter();
+    function refresh() { favs = read(); placeStars(); if (view === 'me') drawMe(); }
+    window.addEventListener('storage', refresh);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); }); // back from a game
+    if (!P || !P._) { $('tab-me').hidden = true; } // the stats kit didn't load: no Me
+    placeStars();
+    show();
   })();
 </script>
 </body>
 </html>
+
