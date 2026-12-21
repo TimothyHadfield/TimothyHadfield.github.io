@@ -260,7 +260,7 @@ through to whichever game they want.
 1. Give the game its own repo with an `index.html` at the root.
 2. Enable Pages on that repo (Settings → Pages → source: `main`, folder: `/`).
 3. Copy an existing `<a class="card">` block in [`index.html`](index.html), change the
-   href, emoji, title, description and tags, and push.
+   href, emoji, title, description and tags, and draw its cover as `img/covers/<repo>.svg`.
 4. Add a 1000×625 screenshot as `docs/screenshots/games/<repo>.jpg` and a cell to the right table above.
 
 That's the whole process — there is no build step and no dependency between the hub and
