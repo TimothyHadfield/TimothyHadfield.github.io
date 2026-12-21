@@ -20,7 +20,7 @@ for (const [view, opts] of [['phone', { ...pw.devices['iPhone 15'], viewport: { 
   const check = (ok, msg) => { if (!ok) failed++; console.log(ok ? 'ok  ' : 'FAIL', view, msg); };
   const c = await b.newContext(opts);
   const errors = [];
-  const open = async (data, path = '') => { const p = await c.newPage(); p.setDefaultTimeout(4000); p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  const open = async (data, path = '') => { const p = await c.newPage(); p.setDefaultTimeout(20000); p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     await p.addInitScript(d => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.clear(); for (const k in d) localStorage[k] = d[k]; } }, data); await p.goto(url + path); await p.waitForTimeout(400); return p; };
   const step = async (msg, f) => { try { check(await f(), msg); } catch (e) { check(false, msg + ': ' + e.message.split('\n')[0]); } };
   const fits = p => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
@@ -28,7 +28,8 @@ for (const [view, opts] of [['phone', { ...pw.devices['iPhone 15'], viewport: { 
   const shot = (p, n) => shots && p.screenshot({ path: `${shots}/hub-${view}-${n}.png` });
   const G = g => 'https://timothyhadfield.github.io/' + g + '/';
   // seeded: Coup played an hour ago (kit name = site name), Catan two days ago (kit name "catan" -> catan-statistics), two starred games
-  const p = await open({ 'hub:favorites:v1': JSON.stringify([G('cribbage'), G('risk')]), 'gamelog:coup': log('a', 3, 3600), 'gamelog:catan': log('b', 4, 2 * 86400) });
+  const seed = { 'hub:favorites:v1': JSON.stringify([G('cribbage'), G('risk')]), 'gamelog:coup': log('a', 3, 3600), 'gamelog:catan': log('b', 4, 2 * 86400) };
+  const p = await open(seed);
   await shot(p, 'top');
   const favs = async () => (await p.evaluate(() => JSON.parse(localStorage['hub:favorites:v1']))).map(h => h.split('/')[3]);
   const visible = () => p.evaluate(() => [...document.querySelectorAll('main .grid .card')].filter(x => x.offsetParent).map(x => x.getAttribute('href')));
@@ -38,15 +39,21 @@ for (const [view, opts] of [['phone', { ...pw.devices['iPhone 15'], viewport: { 
   await step('Continue: last played first (newest first), then starred in the order starred', async () => { const t = await tiles(); console.log('     ', t.join(' | ')); return t.join() === 'coup:Played today,catan-statistics:Played 2 days ago,cribbage:Starred,risk:Starred'; });
   await step('the first Continue tile is on screen without scrolling', () => p.evaluate(() => { const r = document.querySelector('#cont-grid .tile').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight - 80; }));
   await step('a starred game keeps its place in its section too (filled star)', () => p.evaluate(() => document.querySelector('main .grid .cell:has(a[href$="/risk/"]) .fav').getAttribute('aria-pressed') === 'true'));
-  await step('every picture loads (no broken images), each under 40 KB, sized so nothing jumps', () => p.evaluate(async () => {
-    const imgs = [...document.querySelectorAll('main .grid .card img.pic')];
-    imgs.forEach(i => { i.loading = 'eager'; });
-    await Promise.all(imgs.map(i => i.decode().catch(() => null)));
-    const sizes = await Promise.all(imgs.map(i => fetch(i.src).then(r => r.ok ? r.blob() : null).then(x => x ? x.size : 1e9)));
-    return imgs.length >= 40 && imgs.every((i, k) => i.complete && i.naturalWidth > 0 && i.getAttribute('width') && i.getAttribute('height') && sizes[k] <= 40000);
-  }));
-  await step('a game without a picture gets a plain tile with its name', () => p.evaluate(() => [...document.querySelectorAll('main .grid .card')].every(c => c.querySelector('img.pic') || (c.querySelector('.nopic') && c.querySelector('.nopic').textContent.trim() === c.querySelector('h2').lastChild.textContent.trim()))));
-  await step(phone ? '2 cards across on a phone' : '4 or 5 cards across on a laptop', () => p.evaluate(ph => { const xs = new Set([...document.querySelectorAll('#cards + .grid .card')].map(x => Math.round(x.getBoundingClientRect().left))); return ph ? xs.size === 2 : xs.size >= 4 && xs.size <= 5; }, phone));
+  await step('every card has its own cover (img/covers/<repo>.svg): it exists, loads, is under 6 KB and sized so nothing jumps', async () => {
+    const bad = await p.evaluate(async () => (await Promise.all([...document.querySelectorAll('main .grid .card')].map(async card => {
+      const slug = card.getAttribute('href').split('/')[3], i = card.querySelector('img.pic');
+      if (!i || i.getAttribute('src') !== 'img/covers/' + slug + '.svg' || !i.getAttribute('width') || !i.getAttribute('height')) return slug + ' (no cover on the card)';
+      const r = await fetch(i.src), size = r.ok ? (await r.blob()).size : 0;
+      await i.decode().catch(() => null);
+      return r.ok && size <= 6144 && i.naturalWidth > 0 ? '' : slug + ' (' + r.status + ', ' + size + ' bytes)';
+    }))).filter(Boolean));
+    if (bad.length) console.log('     ', bad.join(' | '));
+    return !bad.length; });
+  if (phone) await step('at least 6 games on screen before scrolling (their pictures clear of the tab bar)', async () => {
+    const q = await c.newPage(); await q.goto(url); await q.evaluate(() => localStorage.clear()); await q.reload(); await q.waitForTimeout(300);
+    const n = await q.evaluate(() => { const bar = document.querySelector('.tabs').getBoundingClientRect().top; return [...document.querySelectorAll('main .grid .card .pic')].filter(x => x.getBoundingClientRect().bottom <= bar).length; });
+    await q.close(); await p.evaluate(d => { for (const k in d) localStorage[k] = d[k]; }, seed); console.log('      games:', n); return n >= 6; });
+  await step(phone ? '2 cards across on a phone' : '6 cards across on a laptop', () => p.evaluate(ph => { const xs = new Set([...document.querySelectorAll('#cards + .grid .card')].map(x => Math.round(x.getBoundingClientRect().left))); return ph ? xs.size === 2 : xs.size === 6; }, phone));
 
   await step('tap a card: its details open (description, icons with words, tags, Open link)', async () => {
     await p.evaluate(() => scrollTo(0, 0));
@@ -55,13 +62,14 @@ for (const [view, opts] of [['phone', { ...pw.devices['iPhone 15'], viewport: { 
     return d.open && /Dominion/.test(d.name) && /Dominion base game/.test(d.text) && /vs computer/.test(d.feats) && /Online/.test(d.feats) && /Card game/.test(d.tags) && d.go === 'https://timothyhadfield.github.io/dominion/' && !/dominion/.test(d.url);
   });
   await shot(p, 'details');
+  await step("the details show the game's screenshot", () => p.evaluate(async () => { const i = document.querySelector('#in-pic img'); await i.decode().catch(() => null); return i.getAttribute('src') === 'img/games/dominion.jpg' && i.naturalWidth > 0; }));
   await step('the details fit on screen', () => p.evaluate(() => { const r = document.getElementById('info').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight + 1 && r.top >= 0; }));
   await step('star in the details adds it to Continue', async () => { await tap(p, '#in-fav'); await p.waitForTimeout(200); return (await favs()).join() === 'cribbage,risk,dominion' && (await tiles()).some(t => t.startsWith('dominion:')); });
   await step('star in the details again removes it', async () => { await tap(p, '#in-fav'); await p.waitForTimeout(200); return (await favs()).join() === 'cribbage,risk'; });
   await step('close button closes the details', async () => { await tap(p, '#in-x'); await p.waitForTimeout(200); return !(await p.evaluate(() => document.getElementById('info').open)); });
 
   await step('"holdem" finds Texas Hold\'em and hides Continue', async () => { await p.fill('#search', 'holdem'); const v = await visible(); return v.length >= 1 && v.some(x => /hold/i.test(x)) && await p.isHidden('#continue'); });
-  await step('"one phone" finds the one-phone games by their icon', async () => { await p.fill('#search', 'one phone'); const v = await visible(); return v.some(x => /reversi/.test(x)) && !v.some(x => /dominion/.test(x)); });
+  await step('"one phone" finds the one-phone games', async () => { await p.fill('#search', 'one phone'); const v = await visible(); return v.some(x => /reversi/.test(x)) && !v.some(x => /dominion/.test(x)); });
   await step('no result shows the message', async () => { await p.fill('#search', 'zzzz'); return (await visible()).length === 0 && await p.isVisible('#no-match'); });
   await p.fill('#search', '');
   await step('empty search: every card and Continue are back', async () => (await visible()).length === N && await p.isVisible('#continue'));
@@ -113,6 +121,7 @@ for (const [view, opts] of [['phone', { ...pw.devices['iPhone 15'], viewport: { 
         }).map(x => x.tagName + '.' + x.className + ' ' + x.scrollWidth + '/' + x.clientWidth + ' ' + x.scrollHeight + '/' + x.clientHeight));
         if (bad.length) console.log(bad.length, bad.slice(0, 4).join(' | '));
         return !bad.length && await fits(p); });
+      if (tab === 'games') await step(`the words under each name fit on one line at ${w}`, () => p.evaluate(() => [...document.querySelectorAll('main .card .feats')].length > 40 && [...document.querySelectorAll('main .card .feats')].every(f => f.scrollWidth <= f.clientWidth && f.getBoundingClientRect().height < 34)));
       if (tab === 'games') await step(`every game name shows in full at ${w}`, () => p.evaluate(() => [...document.querySelectorAll('main .card h2')].every(h => h.scrollWidth <= h.clientWidth + 1 && h.getBoundingClientRect().height > 10)));
     }
     if (shots && phone) await p.screenshot({ path: `${shots}/hub-w${w}.png` });

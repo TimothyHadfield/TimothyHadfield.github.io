@@ -38,37 +38,27 @@
   [hidden] { display: none !important; }
 
   .wrap {
-    max-width: 1080px;
+    max-width: 1240px;
     margin: 0 auto;
     padding: 0 24px 96px;
   }
 
   /* ---------- header ---------- */
 
-  header { padding: 40px 0 0; }
-
-  .eyebrow {
-    font-size: 13px;
-    letter-spacing: .14em;
-    text-transform: uppercase;
-    color: var(--accent-warm);
-    margin: 0 0 10px;
-    font-weight: 600;
-  }
+  header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 16px; padding: 20px 0 4px; }
 
   h1 {
-    margin: 0 0 12px;
-    font-size: clamp(34px, 6vw, 48px);
+    margin: 0;
+    font-size: 30px;
     line-height: 1.1;
     letter-spacing: -.02em;
     font-weight: 700;
   }
 
   .lede {
-    margin: 0 0 12px;
-    max-width: 62ch;
+    margin: 0;
     color: var(--muted);
-    font-size: 17px;
+    font-size: 16px;
   }
 
   /* ---------- top bar: tabs (Games · Me), search, category chips ---------- */
@@ -150,7 +140,7 @@
   #continue { margin-bottom: 28px; }
   .no-match { color: var(--muted); display: none; }
 
-  /* Picture cards: 2 across on a phone, 5 on a laptop. */
+  /* Cover cards: 2 across on a phone, 6 on a laptop. */
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(184px, calc(50% - 6px)), 1fr));
@@ -192,23 +182,9 @@
     height: auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
-    object-position: top;
     background: var(--bg-soft);
     border-bottom: 1px solid var(--line);
   }
-  /* a game with no picture yet: a plain tile with its name */
-  .nopic {
-    display: grid;
-    place-items: center;
-    padding: 8px 12px;
-    text-align: center;
-    font-size: 17px;
-    font-weight: 650;
-    line-height: 1.25;
-    color: var(--muted);
-    background: linear-gradient(135deg, #1d2232, #141824);
-  }
-
   .card h2, .tile b {
     display: block;
     margin: 0;
@@ -220,13 +196,8 @@
   }
   .card .icon, .card p, .card .meta { display: none; } /* shown in the details pop-up */
 
-  .feats {
-    position: relative; align-self: flex-start; display: flex; align-items: center; gap: 8px;
-    height: 26px; margin: -32px 0 6px 6px; padding: 0 8px;
-    color: #dfe3ee; background: rgba(15,17,23,.8); border-radius: 999px;
-  }
-  .feats svg { flex: none; }
-  .card h2 { padding-bottom: 10px; }
+  /* what it can do, in words: one line, sized to fit "Computer · Online · Table" in a two-column card */
+  .feats { display: block; padding: 1px 10px 9px; color: var(--muted); font-size: 13px; line-height: 1.4; white-space: nowrap; }
   .tile small { display: block; padding: 2px 10px 10px; color: var(--muted); font-size: 14px; }
 
   /* the star: top right of the picture */
@@ -265,7 +236,7 @@
   }
   dialog::backdrop { background: rgba(0,0,0,.6); }
   #info { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; }
-  #info .pic { border-radius: 0; }
+  #info .pic { border-radius: 0; object-position: top; } /* the game's screenshot */
   .in-body { padding: 12px 18px 16px; }
   .in-body h2 { outline: none; display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 20px; line-height: 1.25; padding-right: 36px; }
   .in-body p { margin: 0 0 12px; color: var(--muted); font-size: 15px; line-height: 1.5; }
@@ -389,6 +360,7 @@
   /* ---------- phone ---------- */
 
   @media (max-width: 800px) {
+    .lede { display: none; }
     .top { padding: 8px 16px; margin: 0 -16px 16px; gap: 8px; }
     .top .search { flex: 1 1 100%; }
     /* tabs: a bar at the bottom of the screen */
@@ -405,16 +377,16 @@
 
   @media (max-width: 560px) {
     .wrap { padding: 0 16px 32px; }
-    header { padding-top: 12px; }
-    .eyebrow { margin-bottom: 2px; }
-    h1 { margin-bottom: 6px; font-size: 30px; }
-    .lede { font-size: 15px; line-height: 1.4; margin-bottom: 8px; }
+    header { padding: 8px 0 0; }
+    h1 { font-size: 21px; }
     .grid, .tiles { gap: 10px; }
     .section-title { margin: 20px 0 8px; }
     #continue { margin-bottom: 20px; }
     .card h2, .tile b { padding: 6px 9px 0; font-size: 15px; }
-    .card h2 { padding-bottom: 8px; }
-    .jump { gap: 5px; }
+    .feats { padding: 0 9px 7px; font-size: clamp(10.4px, 3.3vw, 13px); }
+    .top { padding: 6px 16px 8px; margin-bottom: 12px; }
+    .jump { gap: 5px; flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .jump::-webkit-scrollbar { display: none; }
     .jump button { padding: 3px 9px; font-size: 13.5px; }
     .tile small { padding: 0 9px 8px; font-size: 13.5px; }
     .nums { gap: 6px; margin-bottom: 12px; }
@@ -452,12 +424,8 @@
 <div class="wrap">
 
   <header>
-    <p class="eyebrow">Timothy Hadfield</p>
     <h1>Board &amp; Card Games</h1>
-    <p class="lede">
-      Companions, trackers and simulators I've built for games I actually play — each one
-      a self-contained web app you can open and use right now.
-    </p>
+    <p class="lede">Companions, trackers and simulators for games I actually play</p>
   </header>
 
   <div class="top">
@@ -490,7 +458,7 @@
   <section class="grid">
 
     <a class="card" href="https://timothyhadfield.github.io/score-pad/" data-f="table">
-      <img class="pic" src="img/games/score-pad.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/score-pad.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">📝</span> Score Pad</h2>
       <p>
         Score sheets for the real table: Phase 10, Five Crowns, Rook, Canasta, Farkle, Scrabble,
@@ -505,7 +473,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/dominion/" data-f="cpu net">
-      <img class="pic" src="img/games/dominion.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/dominion.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">👑</span> Dominion</h2>
       <p>
         Play the Dominion base game against measured computers or friends online, with live
@@ -519,7 +487,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/cover-your-assets/" data-f="cpu net table">
-      <img class="pic" src="img/games/cover-your-assets.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/cover-your-assets.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">💰</span> Cover Your Assets</h2>
       <p>
         Collect pairs, steal stacks and race to $1,000,000 against computers or friends online,
@@ -533,7 +501,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/texas-holdem/" data-f="cpu net table">
-      <img class="pic" src="img/games/texas-holdem.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/texas-holdem.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🂡</span> Texas Hold'em</h2>
       <p>
         Odds for any hand, computers with measured strength, study your decisions, and a
@@ -547,7 +515,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/skull-king/" data-f="cpu net table">
-      <img class="pic" src="img/games/skull-king.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/skull-king.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🏴‍☠️</span> Skull King</h2>
       <p>
         Skull King scorekeeper, bid-odds advisor, and the full game vs computers or friends
@@ -561,7 +529,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/hearts-spades/" data-f="cpu net table">
-      <img class="pic" src="img/games/hearts-spades.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/hearts-spades.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">♥️</span> Hearts &amp; Spades</h2>
       <p>
         Play Hearts and Spades against computers you can measure, with study helpers, online
@@ -575,7 +543,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/exploding-kittens/" data-f="cpu net">
-      <img class="pic" src="img/games/exploding-kittens.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/exploding-kittens.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">💣</span> Exploding Kittens</h2>
       <p>
         Play Exploding Kittens against computers or friends, with exact odds that the next card
@@ -589,7 +557,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/cribbage/" data-f="cpu net">
-      <img class="pic" src="img/games/cribbage.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/cribbage.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">♠️</span> Cribbage</h2>
       <p>
         Two-player cribbage to 121 against a computer that searches every possible discard
@@ -604,7 +572,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/venture-lab/" data-f="">
-      <img class="pic" src="img/games/venture-lab.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/venture-lab.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🃏</span> Venture Lab</h2>
       <p>
         A perfect-information board for studying Venture positions: the draw pile laid out in
@@ -624,7 +592,7 @@
   <section class="grid">
 
     <a class="card" href="https://timothyhadfield.github.io/monopoly/" data-f="cpu net table">
-      <img class="pic" src="img/games/monopoly.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/monopoly.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🎩</span> Monopoly</h2>
       <p>
         Exact Monopoly landing odds, a real-table money companion, a fair-trade meter, and full
@@ -638,7 +606,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/ticket-to-ride/" data-f="cpu net table">
-      <img class="pic" src="img/games/ticket-to-ride.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/ticket-to-ride.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🚂</span> Ticket to Ride</h2>
       <p>
         Ticket to Ride on six maps: track a real game, play computers whose strength is
@@ -652,7 +620,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/carcassonne/" data-f="cpu net table">
-      <img class="pic" src="img/games/carcassonne.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/carcassonne.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🏰</span> Carcassonne</h2>
       <p>
         Carcassonne with the River and Inns &amp; Cathedrals: play computers or friends online,
@@ -666,7 +634,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/risk/" data-f="cpu net">
-      <img class="pic" src="img/games/risk.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/risk.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🌍</span> Risk</h2>
       <p>
         Play Risk against measured computers or friends online, with exact battle odds on every
@@ -680,7 +648,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/pandemic/" data-f="cpu net table">
-      <img class="pic" src="img/games/pandemic.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/pandemic.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🦠</span> Pandemic</h2>
       <p>
         Save the world with computer teammates or friends, with exact infection odds every turn
@@ -694,7 +662,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/splendor/" data-f="cpu net">
-      <img class="pic" src="img/games/splendor.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/splendor.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">💎</span> Splendor</h2>
       <p>
         Play Splendor (and the Cities variant) against measured computers or friends online,
@@ -708,7 +676,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/evolution/" data-f="cpu net">
-      <img class="pic" src="img/games/evolution.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/evolution.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🦎</span> Evolution</h2>
       <p>
         Grow species, feed them at the watering hole, and out-evolve computers or friends, with
@@ -722,7 +690,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/seven-wonders/" data-f="cpu net table">
-      <img class="pic" src="img/games/seven-wonders.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/seven-wonders.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🏛️</span> 7 Wonders</h2>
       <p>
         Draft against measured computers or friends online in 7 Wonders (1st or 2nd edition),
@@ -736,7 +704,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/king-of-tokyo/" data-f="cpu net">
-      <img class="pic" src="img/games/king-of-tokyo.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/king-of-tokyo.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🦖</span> King of Tokyo</h2>
       <p>
         Smash Tokyo against measured computers or friends online, with the best dice to keep,
@@ -750,7 +718,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/catan-statistics/" data-f="cpu net table">
-      <img class="pic" src="img/games/catan-statistics.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/catan-statistics.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🎲</span> Catan</h2>
       <p>
         Settle, trade and build against measured computers or friends online, with spot odds on
@@ -769,7 +737,7 @@
   <section class="grid">
 
     <a class="card" href="https://timothyhadfield.github.io/clue/" data-f="cpu net table">
-      <img class="pic" src="img/games/clue.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/clue.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🔍</span> Clue</h2>
       <p>
         Play Clue against computers that count every possible deal, or let your phone keep the
@@ -783,7 +751,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/battleship/" data-f="cpu net">
-      <img class="pic" src="img/games/battleship.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/battleship.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🚢</span> Battleship</h2>
       <p>
         Play Battleship against computers with measured strength or friends online, with a live
@@ -797,7 +765,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/connect-four/" data-f="cpu net">
-      <img class="pic" src="img/games/connect-four.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/connect-four.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🔴</span> Connect Four</h2>
       <p>
         Play Connect Four (with Pop Out and five board sizes) against measured computers or
@@ -811,7 +779,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/stratego/" data-f="cpu net">
-      <img class="pic" src="img/games/stratego.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/stratego.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🎖️</span> Stratego</h2>
       <p>
         Play Stratego against measured computers or friends online, with live odds for every
@@ -825,7 +793,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/checkers/" data-f="cpu net">
-      <img class="pic" src="img/games/checkers.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/checkers.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🏁</span> Checkers</h2>
       <p>
         Play checkers and draughts in five rule sets against measured computers, with a coach
@@ -839,7 +807,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/reversi/" data-f="cpu phone">
-      <img class="pic" src="img/games/reversi.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/reversi.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">⚫</span> Reversi</h2>
       <p>
         Flip discs on 8×8 or 6×6 against measured computers. See the number for every move,
@@ -853,7 +821,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/backgammon/" data-f="cpu phone">
-      <img class="pic" src="img/games/backgammon.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/backgammon.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🎲</span> Backgammon</h2>
       <p>
         Backgammon against four measured computers, with the exact odds on every blot while
@@ -867,7 +835,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/mancala/" data-f="cpu phone">
-      <img class="pic" src="img/games/mancala.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/mancala.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🫘</span> Mancala</h2>
       <p>
         Kalah against four measured computers, with every pit's value shown as you play.
@@ -885,7 +853,7 @@
   <section class="grid">
 
     <a class="card" href="https://timothyhadfield.github.io/codenames/" data-f="cpu net table">
-      <img class="pic" src="img/games/codenames.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/codenames.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🗝️</span> Codenames</h2>
       <p>
         Codenames at the table or vs the computer: seeded boards with a spymaster key, clue risk
@@ -899,7 +867,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/mystery-face/" data-k="guess who faces characters celebrities" data-f="net phone">
-      <span class="pic nopic" aria-hidden="true">Guess Whos</span>
+      <img class="pic" src="img/covers/mystery-face.svg" data-noshot width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🕵️</span> Guess Whos</h2>
       <p>
         Ask yes/no questions to guess your friend's mystery face: movie characters, athletes,
@@ -913,7 +881,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/clocktower/" data-f="cpu net table">
-      <img class="pic" src="img/games/clocktower.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/clocktower.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🕰️</span> Blood on the Clocktower</h2>
       <p>
         Track claims and votes to see who's likely the Demon, play Trouble Brewing against
@@ -927,7 +895,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/coup/" data-f="cpu net">
-      <img class="pic" src="img/games/coup.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/coup.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🗡️</span> Coup</h2>
       <p>
         Play Coup against measured computers or friends online, with live odds that every claim
@@ -941,7 +909,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/werewolf/" data-f="cpu net table">
-      <img class="pic" src="img/games/werewolf.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/werewolf.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🐺</span> Werewolf / Mafia</h2>
       <p>
         Werewolf and Mafia with no moderator: a narrated table game, live wolf odds, and online
@@ -955,7 +923,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/secret-hitler-companion/" data-f="cpu net table">
-      <img class="pic" src="img/games/secret-hitler-companion.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/secret-hitler-companion.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🕵️</span> Secret Hitler Companion</h2>
       <p>
         A table companion for Secret Hitler. Randomizes seating, tracks the boards and piles,
@@ -970,7 +938,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/wavelength/" data-f="net phone">
-      <img class="pic" src="img/games/wavelength.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/wavelength.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🌊</span> Wavelength</h2>
       <p>
         The party game where a psychic gives a one-word clue and their team guesses where the
@@ -989,7 +957,7 @@
   <section class="grid">
 
     <a class="card" href="https://timothyhadfield.github.io/bottle-pour/" data-f="cpu phone">
-      <img class="pic" src="img/games/bottle-pour.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/bottle-pour.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🥤</span> Bottle Pour</h2>
       <p>
         Two players, one phone: pour at the same time. Most water without spilling wins the round, but the bottle has to last. First to 5, or play the computer.
@@ -1002,7 +970,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/same-word/" data-f="net phone">
-      <img class="pic" src="img/games/same-word.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/same-word.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">💬</span> Same Word</h2>
       <p>
         Say a word at the same time, then a word that links them, until enough of you match. Online or on one phone.
@@ -1015,7 +983,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/dont-say-it/" data-f="net">
-      <img class="pic" src="img/games/dont-say-it.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/dont-say-it.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🙊</span> Don't Say the Same Word</h2>
       <p>
         Everyone gets the same category and types a word in secret. Say the same one and you all lose. How many rounds can you last?
@@ -1028,7 +996,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/word-ladder/" data-f="net">
-      <img class="pic" src="img/games/word-ladder.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/word-ladder.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🪜</span> Word Ladder</h2>
       <p>
         Get from one 4-letter word to another, one letter at a time. Daily puzzle, alone or together with a friend.
@@ -1041,7 +1009,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/one-word-hints/" data-f="net">
-      <img class="pic" src="img/games/one-word-hints.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/one-word-hints.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">💡</span> One Word Hints</h2>
       <p>
         Give one-word hints until they guess the secret word. Fewest hints wins together, or most points with friends.
@@ -1054,7 +1022,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/forehead-word/" data-f="net phone">
-      <img class="pic" src="img/games/forehead-word.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/forehead-word.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🤔</span> Forehead Word</h2>
       <p>
         Everyone sees your word but you. Ask yes/no questions, then guess it. Online or on one phone.
@@ -1067,7 +1035,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/poison-pick/" data-f="phone">
-      <img class="pic" src="img/games/poison-pick.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/poison-pick.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🍬</span> Poison Pick</h2>
       <p>
         Secretly poison one treat for your friend, then take turns eating. Eat the one picked for you and they score. First to 3.
@@ -1080,7 +1048,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/can-i-bring/" data-f="net phone">
-      <img class="pic" src="img/games/can-i-bring.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/can-i-bring.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🧺</span> Can I Bring?</h2>
       <p>
         Guess the secret word rule by asking what you can bring. One phone, solo or online.
@@ -1098,7 +1066,7 @@
   <section class="grid">
 
     <a class="card" href="https://timothyhadfield.github.io/bank/" data-f="cpu phone">
-      <span class="pic nopic" aria-hidden="true">Bank</span>
+      <img class="pic" src="img/covers/bank.svg" data-noshot width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🎲</span> Bank</h2>
       <p>
         The real Bank dice game for 2 to 8 players: push your luck against computers built from
@@ -1112,7 +1080,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/yacht-dice/" data-f="cpu table">
-      <img class="pic" src="img/games/yacht-dice.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/yacht-dice.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">⛵</span> Yacht</h2>
       <p>
         Yacht, Yatzy and Generala, solved exactly: play against a perfect computer, or score
@@ -1126,7 +1094,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/bank-evolution/" data-f="">
-      <img class="pic" src="img/games/bank-evolution.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/bank-evolution.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🧬</span> BANK Game Evolution</h2>
       <p>
         Species of BANK players, each with its own risk appetite, thrown into a tournament
@@ -1141,7 +1109,7 @@
     </a>
 
     <a class="card" href="https://timothyhadfield.github.io/bank-ai-trainer/" data-f="">
-      <img class="pic" src="img/games/bank-ai-trainer.jpg" width="480" height="300" loading="lazy" alt="">
+      <img class="pic" src="img/covers/bank-ai-trainer.svg" width="480" height="300" alt="">
       <h2><span class="icon" aria-hidden="true">🤖</span> BANK AI Trainer</h2>
       <p>
         The same dice game, approached differently: a reinforcement-learning agent trained with
@@ -1226,7 +1194,7 @@
 <script>
   // The hub (redesign 2026-12-18; Tim: "make the layout of the board and card games menu and whatnot a lot better
   // ... no pictures or anything like that ... more account-based so have like game data and whatnot in the menu").
-  //  - Picture cards: tap one for its description, what it can do, and Open.
+  //  - Cover cards (2026-12-21, one drawing per game in img/covers): tap one for its description, what it can do, and Open.
   //  - Continue: the games last played on this device, then the starred ones.
   //  - Two tabs, Games and Me (#me). Me holds My stats (Tim, 2026-12-14: "I want to start being able to record
   //    data accross games"), read from the games' shared stats kit (profile.js, unchanged) on this same address.
@@ -1240,6 +1208,7 @@
     var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
     var norm = function (s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
     var FEAT = { cpu: 'vs computer', net: 'Online', phone: 'One phone', table: 'Real table' };
+    var WORD = { cpu: 'Computer', net: 'Online', phone: 'One phone', table: 'Table' }; // short, for the line on the card
     var icon = function (k, s) { return '<svg width="' + s + '" height="' + s + '" aria-hidden="true"><use href="#i-' + k + '"/></svg>'; };
     var STAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
     var raw = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
@@ -1256,7 +1225,7 @@
       btn.title = on ? 'Remove favorite' : 'Favorite';
     }
 
-    // ---------- one cell per card: the card, its star, its icons ----------
+    // ---------- one cell per card: the card, its star, its words ----------
     var byId = {};
     var cells = [].slice.call(document.querySelectorAll('main .grid .card')).map(function (card) {
       var el = document.createElement('div');
@@ -1270,12 +1239,11 @@
       el.appendChild(btn);
       var f = (card.dataset.f || '').split(' ').filter(function (k) { return FEAT[k]; });
       var h = card.querySelector('h2');
-      if (f.length) { // small icons on the picture's lower corner; their words are in the pop-up
+      if (f.length) {
         var row = document.createElement('span');
         row.className = 'feats';
-        row.innerHTML = f.map(function (k) { return icon(k, 17); }).join('');
-        row.title = f.map(function (k) { return FEAT[k]; }).join(' · ');
-        card.insertBefore(row, h);
+        row.textContent = f.map(function (k) { return WORD[k]; }).join(' · ');
+        card.insertBefore(row, h.nextSibling);
       }
       var c = {
         el: el, btn: btn, card: card, f: f, id: card.getAttribute('href'),
@@ -1301,7 +1269,7 @@
     function openInfo(c) {
       shown = c;
       var pic = c.card.querySelector('.pic').cloneNode(true);
-      pic.removeAttribute('loading');
+      if (!pic.hasAttribute('data-noshot')) pic.src = 'img/games/' + c.slug + '.jpg'; // big enough here to read the real game
       $('in-pic').replaceChildren(pic);
       $('in-name').innerHTML = '<span aria-hidden="true">' + esc(c.emoji) + '</span>' + esc(c.name);
       $('in-text').textContent = c.card.querySelector('p').textContent.replace(/\s+/g, ' ').trim();
@@ -1355,7 +1323,7 @@
       played().forEach(function (x) { if (tiles.length < 2 && !seen[x.c.id]) { seen[x.c.id] = 1; tiles.push({ c: x.c, sub: ago(x.q.last) }); } });
       favs.forEach(function (id) { var c = byId[id]; if (c && !seen[id]) { seen[id] = 1; tiles.push({ c: c, sub: 'Starred' }); } });
       $('cont-grid').innerHTML = tiles.map(function (t, i) {
-        var pic = t.c.card.querySelector('.pic').outerHTML.replace(' loading="lazy"', '');
+        var pic = t.c.card.querySelector('.pic').outerHTML;
         return '<div class="cell"><a class="tile" href="' + esc(t.c.id) + '">' + pic + '<b>' + esc(t.c.name) + '</b><small>' + t.sub + '</small></a>' +
           '<button type="button" class="fav" data-i="' + i + '"><span>' + STAR + '</span></button></div>';
       }).join('');
