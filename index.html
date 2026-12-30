@@ -1190,7 +1190,7 @@
   </div>
 </dialog>
 
-<script src="profile.js?v=2.1.0"></script>
+<script src="profile.js?v=2.1.1"></script>
 <script>
   // The hub (redesign 2026-12-18; Tim: "make the layout of the board and card games menu and whatnot a lot better
   // ... no pictures or anything like that ... more account-based so have like game data and whatnot in the menu").
@@ -1541,7 +1541,16 @@
         var b = F.writeBatch(db);
         b.update(F.doc(db, 'profiles', uid), { code: c, updatedAt: F.serverTimestamp() });
         b.set(F.doc(db, 'codes', c), { uid: uid, at: F.serverTimestamp() });
-        return b.commit().then(function () { fr.me.code = c; return c; }, function (e) { if (++tries < 5) return one(); throw e; }); // taken: the batch is refused, pick another
+        return b.commit().then(function () { fr.me.code = c; return c; }, function (e) {
+          // refused: the code is taken, or this very write already landed (Safari can send a write twice; the second is
+          // refused because a code never changes). So look before picking another.
+          return F.getDoc(F.doc(db, 'profiles', uid)).then(function (s) {
+            var got = s.exists() && s.data().code;
+            if (got) { fr.me.code = got; return got; }
+            if (++tries < 5) return one();
+            throw e;
+          });
+        });
       }
       return one();
     }

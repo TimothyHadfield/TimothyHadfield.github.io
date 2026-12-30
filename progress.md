@@ -1,7 +1,9 @@
 # Game hub: progress
 
 ## START HERE
-Read `CLAUDE.md`, then this file. Last updated 2026-12-21.
+Read `CLAUDE.md`, then this file. Last updated 2026-12-30.
+
+**2026-12-30: friend ratings, slice 1** (phase 4 of `docs/friends-elo-plan.md`). `makeCode()` now looks at the profile before picking another code when its write is refused (Safari can send one write twice), and the kit is 2.1.1 (same fix for the first profile). Check: `node --test tests/code.test.mjs` (seen failing on the old page).
 
 **2026-12-21: covers and a slimmer header (branch `covers`).** Tim: the Hub "improved since the last change, but can still get much better", then go on the ideas given to him. Phone: one-line title, no paragraph, chips in one row, so 6 games show before scrolling. Laptop: 1240 px wide, 6 cards a row, one-line header. Every card has a drawn cover (`img/covers/`, rules in CLAUDE.md) instead of a screenshot; the screenshots stay in the details pop-up. The icon pill on cards became words ("Computer · Online · Table"). **His calls, not yet asked:** each game's object and colour, the shortened laptop sentence, his name gone from the header.
 
