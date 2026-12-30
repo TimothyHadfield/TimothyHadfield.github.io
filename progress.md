@@ -3,6 +3,8 @@
 ## START HERE
 Read `CLAUDE.md`, then this file. Last updated 2026-12-30.
 
+**2026-12-30 (night): a friend's row no longer says "No games yet" beside "You 1–0".** That line is the friend's own top 3 games from what their Hub last uploaded (`summaries/{uid}`, written only when they open Friends here), so it can be missing or old. It is left out when there is a game between you. Check: `node --test tests/friendrow.test.mjs` (2 failed on the old page).
+
 **2026-12-30 (last): friend ratings, slice 5.** Checkers, Stratego and Battleship have them too (nothing to change here); kit 2.4.2 (`?v=2.4.2`: Back works in laptop Chrome and closes the kit's own box). The whole plan is built.
 
 **2026-12-30 (evening): friend ratings, slice 4: the friend rating.** Kit 2.4.0 (`?v=2.4.0`; 2.3.0 = the phone's Back closes My stats). The leaderboard's game picker also lists "Connect Four (friends)" for every game someone has a friend rating in (you + friends, rating then W–L, "?" under 10 games). It comes from `Profile.match.ratings()`; `summaries/{uid}.games[g]` got `fr, fn, fw, fl` so friends can see each other's. The rating against the computer is untouched.

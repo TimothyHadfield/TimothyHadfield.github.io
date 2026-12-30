@@ -1633,14 +1633,15 @@
       var friends = fr.list.filter(function (f) { return f.status === 'accepted'; });
       $('fr-list').innerHTML = friends.map(function (f) {
         var p = who(f.other), d = (fr.sums[f.other] || {}).d || {}, g = (d.g || []).slice(0, 3);
-        var top = g.map(function (x) { return esc(gameName(x.g)) + ' ' + (x.r != null ? rateTxt(x.r, x.n) + ' ' : '') + wl(x); }).join(' · ') || 'No games yet';
+        var top = g.map(function (x) { return esc(gameName(x.g)) + ' ' + (x.r != null ? rateTxt(x.r, x.n) + ' ' : '') + wl(x); }).join(' · ');
         var last = (d.rc || []).map(function (r) {
           return '<li><span>' + esc(gameName(r.g)) + '</span><span class="' + r.r + '">' + { w: 'Won', l: 'Lost', d: 'Draw' }[r.r] + ' · ' + ago(r.e).replace('Played ', '') + '</span></li>';
         }).join('');
         // your record against them, from the online games you both signed for (Profile.match, kit 2.2)
         var h = P.match ? P.match.vs(f.other) : { games: {} }, n = h.w + h.l + h.d, hh = function (x) { return x.w + '–' + x.l + (x.d ? ', ' + x.d + (x.d === 1 ? ' draw' : ' draws') : ''); };
+        if (!top && !n) top = 'No games yet'; // top = what their Hub last uploaded: missing or old says nothing about games between you
         var vs = Object.keys(h.games).map(function (k) { return '<li><span>' + esc(gameName(k)) + ', you vs ' + esc(p.name) + '</span><span>' + hh(h.games[k]) + '</span></li>'; }).join('');
-        return '<details><summary class="fr-row">' + avatar(p.avatar) + '<span><b>' + esc(p.name) + '</b><small>' + top + '</small></span>' + (n ? '<span class="fr-vs">You ' + h.w + '–' + h.l + '</span>' : '') + '</summary>' +
+        return '<details><summary class="fr-row">' + avatar(p.avatar) + '<span><b>' + esc(p.name) + '</b>' + (top ? '<small>' + top + '</small>' : '') + '</span>' + (n ? '<span class="fr-vs">You ' + h.w + '–' + h.l + '</span>' : '') + '</summary>' +
           '<ul class="fr-last">' + (vs + last || '<li>No results yet</li>') + '</ul>' +
           '<div class="fr-row" style="justify-content:flex-end;border:0;min-height:0;padding-top:0"><button type="button" class="btn" data-f="remove" data-id="' + esc(f.id) + '">Remove</button></div></details>';
       }).join('') || '<p class="fr-empty">No friends yet. Send your code to a friend, or add theirs.</p>';
