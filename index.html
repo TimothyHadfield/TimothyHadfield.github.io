@@ -312,6 +312,7 @@
   .fr-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 16px; }
   .fr-row + .fr-row, .fr-row + details, details + .fr-row, details + details { border-top: 1px solid var(--line); }
   .fr-row > span:not(.av) { flex: 1; min-width: 0; }
+  .fr-row > span.fr-vs:not(.av) { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; }
   .fr-row b { display: block; line-height: 1.3; overflow-wrap: anywhere; }
   .fr-row small { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; }
   .fr-row .btn { min-height: 36px; padding: 0 12px; }
@@ -1190,7 +1191,7 @@
   </div>
 </dialog>
 
-<script src="profile.js?v=2.1.1"></script>
+<script src="profile.js?v=2.2.0"></script>
 <script>
   // The hub (redesign 2026-12-18; Tim: "make the layout of the board and card games menu and whatnot a lot better
   // ... no pictures or anything like that ... more account-based so have like game data and whatnot in the menu").
@@ -1623,12 +1624,16 @@
         var last = (d.rc || []).map(function (r) {
           return '<li><span>' + esc(gameName(r.g)) + '</span><span class="' + r.r + '">' + { w: 'Won', l: 'Lost', d: 'Draw' }[r.r] + ' · ' + ago(r.e).replace('Played ', '') + '</span></li>';
         }).join('');
-        return '<details><summary class="fr-row">' + avatar(p.avatar) + '<span><b>' + esc(p.name) + '</b><small>' + top + '</small></span></summary>' +
-          '<ul class="fr-last">' + (last || '<li>No results yet</li>') + '</ul>' +
+        // your record against them, from the online games you both signed for (Profile.match, kit 2.2)
+        var h = P.match ? P.match.vs(f.other) : { games: {} }, n = h.w + h.l + h.d, hh = function (x) { return x.w + '–' + x.l + (x.d ? ', ' + x.d + (x.d === 1 ? ' draw' : ' draws') : ''); };
+        var vs = Object.keys(h.games).map(function (k) { return '<li><span>' + esc(gameName(k)) + ', you vs ' + esc(p.name) + '</span><span>' + hh(h.games[k]) + '</span></li>'; }).join('');
+        return '<details><summary class="fr-row">' + avatar(p.avatar) + '<span><b>' + esc(p.name) + '</b><small>' + top + '</small></span>' + (n ? '<span class="fr-vs">You ' + h.w + '–' + h.l + '</span>' : '') + '</summary>' +
+          '<ul class="fr-last">' + (vs + last || '<li>No results yet</li>') + '</ul>' +
           '<div class="fr-row" style="justify-content:flex-end;border:0;min-height:0;padding-top:0"><button type="button" class="btn" data-f="remove" data-id="' + esc(f.id) + '">Remove</button></div></details>';
       }).join('') || '<p class="fr-empty">No friends yet. Send your code to a friend, or add theirs.</p>';
       drawBoard(friends.map(function (f) { return f.other; }));
     }
+    if (P && P.match) P.onChange(function (what) { if (what === 'match' && fr.loaded) drawFriends(); });
     // leaderboard: you + friends for one game, by rating, then wins
     function drawBoard(others) {
       var uid = fr.me.uid, people = [uid].concat(others), tot = {};
