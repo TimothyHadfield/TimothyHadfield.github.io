@@ -68,6 +68,36 @@ for (const [view, opts] of [['phone', { ...pw.devices['iPhone 15'], viewport: { 
   await step('star in the details again removes it', async () => { await tap(p, '#in-fav'); await p.waitForTimeout(200); return (await favs()).join() === 'cribbage,risk'; });
   await step('close button closes the details', async () => { await tap(p, '#in-x'); await p.waitForTimeout(200); return !(await p.evaluate(() => document.getElementById('info').open)); });
 
+  // Back button (2026-12-30): the details have their own history entry
+  const isOpen = q => q.evaluate(() => document.getElementById('info').open);
+  await step('Back closes the details and stays here, at the same spot', async () => {
+    const q = await c.newPage(); q.setDefaultTimeout(20000); await q.goto(url); await q.waitForTimeout(300);
+    await tap(q, 'main .grid .card[href$="/risk/"]'); await q.waitForTimeout(300); const was = await isOpen(q), y = await q.evaluate(() => scrollY); // the tap itself scrolls to the card
+    await q.goBack().catch(() => null); await q.waitForTimeout(400);
+    const ok = was && q.url() === url && !(await isOpen(q)) && await q.evaluate(y => Math.abs(scrollY - y) < 3, y);
+    await q.close(); return ok; });
+  await step('closed with the button: the next Back leaves (no dead press)', async () => {
+    const q = await c.newPage(); q.setDefaultTimeout(20000); await q.goto(url + 'icon.svg'); await q.goto(url); await q.waitForTimeout(300);
+    for (const how of ['#in-x', 'Escape']) { await tap(q, 'main .grid .card[href$="/dominion/"]'); await q.waitForTimeout(300); if (how === 'Escape') await q.keyboard.press(how); else await tap(q, how); await q.waitForTimeout(300); if (await isOpen(q)) return false; }
+    await q.goBack().catch(() => null); await q.waitForTimeout(400);
+    const ok = q.url() === url + 'icon.svg'; await q.close(); return ok; });
+  await step('Open, then Back from the game: the details are there again, and Back closes them', async () => {
+    const q = await c.newPage(); q.setDefaultTimeout(20000); await q.route('**/risk/', r => r.fulfill({ contentType: 'text/html', body: 'game' }));
+    await q.goto(url); await q.waitForTimeout(300); await tap(q, 'main .grid .card[href$="/risk/"]'); await q.waitForTimeout(300); await tap(q, '#in-go'); await q.waitForURL('**/risk/');
+    await q.goBack().catch(() => null); await q.waitForTimeout(600); const again = q.url() === url && await isOpen(q) && /Risk/.test(await q.textContent('#in-name'));
+    await q.goBack().catch(() => null); await q.waitForTimeout(400); const ok = again && q.url() === url && !(await isOpen(q)); await q.close(); return ok; });
+
+  for (const [w, g] of Object.entries({ poker: 'texas-holdem', yahtzee: 'yacht-dice', othello: 'reversi', cluedo: 'clue', 'lost cities': 'venture-lab', draughts: 'checkers' }))
+    await step(`"${w}" finds ${g}`, async () => { await p.fill('#search', w); return (await visible()).some(x => x.endsWith('/' + g + '/')); });
+  await step('ways to play match the games', async () => {
+    const got = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('main .grid .card')].map(x => [x.getAttribute('href').split('/')[3], x.dataset.f])));
+    const want = { 'bottle-pour': 'cpu net phone', 'poison-pick': 'cpu net phone', bank: 'cpu net phone', 'dont-say-it': 'net phone', 'one-word-hints': 'net phone', 'word-ladder': 'net phone' };
+    return Object.entries(want).every(([g, f]) => got[g] === f); });
+  await step('a search looks in every category, even with one switched on', async () => {
+    await p.fill('#search', ''); await p.click('.jump button[data-cat="mini"]'); await p.fill('#search', 'monopoly');
+    const v = await visible(), lit = await p.locator('.jump button[aria-pressed="true"]').count(); await shot(p, 'chip-search');
+    return v.some(x => /monopoly/.test(x)) && !lit; });
+
   await step('"holdem" finds Texas Hold\'em and hides Continue', async () => { await p.fill('#search', 'holdem'); const v = await visible(); return v.length >= 1 && v.some(x => /hold/i.test(x)) && await p.isHidden('#continue'); });
   await step('"one phone" finds the one-phone games', async () => { await p.fill('#search', 'one phone'); const v = await visible(); return v.some(x => /reversi/.test(x)) && !v.some(x => /dominion/.test(x)); });
   await step('no result shows the message', async () => { await p.fill('#search', 'zzzz'); return (await visible()).length === 0 && await p.isVisible('#no-match'); });
