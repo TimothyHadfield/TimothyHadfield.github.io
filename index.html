@@ -1191,7 +1191,7 @@
   </div>
 </dialog>
 
-<script src="profile.js?v=2.2.0"></script>
+<script src="profile.js?v=2.4.0"></script>
 <script>
   // The hub (redesign 2026-12-18; Tim: "make the layout of the board and card games menu and whatnot a lot better
   // ... no pictures or anything like that ... more account-based so have like game data and whatnot in the menu").
@@ -1571,10 +1571,11 @@
     function mySummary() {
       var all = {}, games = [], recent = [];
       try { P.allGames().forEach(function (q) { all[q.game] = q; }); } catch (e) {}
-      var R = ratings();
+      var R = ratings(), FR = P.match && P.match.ratings ? P.match.ratings() : {}; // FR: rating and W–L in rated games against friends
       Object.keys(all).forEach(function (g) {
         var q = all[g], r = R[g] || {}, d = (raw('profile:' + g) || {}).draws || 0;
         games.push({ g: g, p: q.games, w: q.wins, x: Math.max(0, q.decided - q.wins - d), r: r.rating == null ? null : r.rating, n: r.ratingN || 0, t: q.last || 0 });
+        var f = FR[g]; if (f) { var o = games[games.length - 1]; o.fr = f.rating; o.fn = f.n; o.fw = f.w; o.fl = f.l; }
         var L = P._.cleanLog(raw('gamelog:' + g));
         L.g.forEach(function (rec) { if (rec.r === 'w' || rec.r === 'l' || rec.r === 'd') recent.push({ g: g, r: rec.r, e: Math.round(rec.e) }); });
       });
@@ -1646,18 +1647,21 @@
       drawBoard(friends.map(function (f) { return f.other; }));
     }
     if (P && P.match) P.onChange(function (what) { if (what === 'match' && fr.loaded) drawFriends(); });
-    // leaderboard: you + friends for one game, by rating, then wins
+    // leaderboard: you + friends for one game, by rating, then wins. 'connect-four*' = the rating from games against friends
+    var boardName = function (g) { return g.slice(-1) === '*' ? gameName(g.slice(0, -1)) + ' (friends)' : gameName(g); };
     function drawBoard(others) {
       var uid = fr.me.uid, people = [uid].concat(others), tot = {};
-      people.forEach(function (u) { (((fr.sums[u] || {}).d || {}).g || []).forEach(function (x) { if (x.p) tot[x.g] = (tot[x.g] || 0) + x.p + (x.r != null ? 1e6 : 0); }); });
+      people.forEach(function (u) { (((fr.sums[u] || {}).d || {}).g || []).forEach(function (x) { if (x.p) tot[x.g] = (tot[x.g] || 0) + x.p + (x.r != null ? 1e6 : 0); if (x.fr != null) tot[x.g + '*'] = (tot[x.g + '*'] || 0) + x.fn; }); });
       var games = Object.keys(tot).sort(function (a, b) { return tot[b] - tot[a]; });
       if (!games.length) { $('fr-game').innerHTML = ''; $('fr-game').hidden = true; $('fr-board').innerHTML = '<p class="fr-empty">Play a game to start the board.</p>'; return; }
       if (games.indexOf(fr.pick) < 0) fr.pick = games[0];
       $('fr-game').hidden = false;
-      $('fr-game').innerHTML = games.slice().sort(function (a, b) { return gameName(a).localeCompare(gameName(b)); })
-        .map(function (g) { return '<option value="' + esc(g) + '"' + (g === fr.pick ? ' selected' : '') + '>' + esc(gameName(g)) + '</option>'; }).join('');
+      $('fr-game').innerHTML = games.slice().sort(function (a, b) { return boardName(a).localeCompare(boardName(b)); })
+        .map(function (g) { return '<option value="' + esc(g) + '"' + (g === fr.pick ? ' selected' : '') + '>' + esc(boardName(g)) + '</option>'; }).join('');
+      var pick = fr.pick.replace('*', ''), vs = pick !== fr.pick;
       var rows = people.map(function (u) {
-        var x = ((((fr.sums[u] || {}).d || {}).g) || []).filter(function (q) { return q.g === fr.pick; })[0];
+        var x = ((((fr.sums[u] || {}).d || {}).g) || []).filter(function (q) { return q.g === pick; })[0];
+        if (vs) x = x && x.fr != null ? { r: x.fr, n: x.fn, w: x.fw, x: x.fl } : null;
         return x ? { u: u, x: x } : null;
       }).filter(Boolean).sort(function (a, b) { return (b.x.r == null ? -1 : b.x.r) - (a.x.r == null ? -1 : a.x.r) || b.x.w - a.x.w; });
       $('fr-board').innerHTML = rows.map(function (o, i) {
