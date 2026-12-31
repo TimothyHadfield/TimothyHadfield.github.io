@@ -1,0 +1,46 @@
+name: tmp one-click check
+on:
+  push:
+    branches: [one-click]
+permissions:
+  contents: read
+concurrency:
+  group: one-click
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright where the test looks for it
+        run: |
+          mkdir -p "$USERPROFILE/.claude/tools" && cd "$USERPROFILE/.claude/tools"
+          npm init -y >/dev/null && npm i playwright@1.63.0 && npx playwright install webkit
+      - name: Test new page and today's main, twice each
+        run: |
+          mkdir -p shots old
+          git archive origin/main | tar -x -C old
+          python -m http.server 8113 --directory . >/dev/null 2>&1 &
+          python -m http.server 8114 --directory old >/dev/null 2>&1 &
+          sleep 3
+          bad=0
+          for i in 1 2; do
+            echo "=== NEW run $i"; node tests/page.test.mjs http://localhost:8113/ shots || bad=1
+            echo "=== MAIN run $i"; node old/tests/page.test.mjs http://localhost:8114/ || echo "main failed too"
+          done
+          exit $bad
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
+          retention-days: 3
