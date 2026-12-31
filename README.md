@@ -68,8 +68,8 @@
 <b><a href="https://timothyhadfield.github.io/cribbage/">Cribbage</a></b> · <a href="https://github.com/TimothyHadfield/cribbage">code</a>
 </td>
 <td width="33%" valign="top">
-<a href="https://timothyhadfield.github.io/venture-lab/"><img src="docs/screenshots/games/venture-lab.jpg" alt="Venture Lab (Lost Cities)"></a>
-<b><a href="https://timothyhadfield.github.io/venture-lab/">Venture Lab (Lost Cities)</a></b> · <a href="https://github.com/TimothyHadfield/venture-lab">code</a>
+<a href="https://timothyhadfield.github.io/venture-lab/"><img src="docs/screenshots/games/venture-lab.jpg" alt="Lost Cities"></a>
+<b><a href="https://timothyhadfield.github.io/venture-lab/">Lost Cities</a></b> · <a href="https://github.com/TimothyHadfield/venture-lab">code</a>
 </td>
 <td width="33%" valign="top">
 <a href="https://timothyhadfield.github.io/dominion/"><img src="docs/screenshots/games/dominion.jpg" alt="Dominion"></a>

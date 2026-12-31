@@ -87,7 +87,7 @@ for (const [view, opts] of [['phone', { ...pw.devices['iPhone 15'], viewport: { 
     await q.goBack().catch(() => null); await q.waitForTimeout(600); const again = q.url() === url && await isOpen(q) && /Risk/.test(await q.textContent('#in-name'));
     await q.goBack().catch(() => null); await q.waitForTimeout(400); const ok = again && q.url() === url && !(await isOpen(q)); await q.close(); return ok; });
 
-  for (const [w, g] of Object.entries({ poker: 'texas-holdem', yahtzee: 'yacht-dice', othello: 'reversi', cluedo: 'clue', 'lost cities': 'venture-lab', draughts: 'checkers' }))
+  for (const [w, g] of Object.entries({ poker: 'texas-holdem', yahtzee: 'yacht-dice', othello: 'reversi', cluedo: 'clue', 'lost cities': 'venture-lab', venture: 'venture-lab', draughts: 'checkers' }))
     await step(`"${w}" finds ${g}`, async () => { await p.fill('#search', w); return (await visible()).some(x => x.endsWith('/' + g + '/')); });
   await step('ways to play match the games', async () => {
     const got = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('main .grid .card')].map(x => [x.getAttribute('href').split('/')[3], x.dataset.f])));
