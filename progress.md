@@ -1,7 +1,9 @@
 # Game hub: progress
 
 ## START HERE
-Read `CLAUDE.md`, then this file. Last updated 2026-12-30.
+Read `CLAUDE.md`, then this file. Last updated 2026-12-31.
+
+**2026-12-31: one tap opens the game.** Tim: "if you click a game, it brings you straight to the game, you don't have to click "open" for a second time." Cards are plain links again (middle-click and long-press work). The details (description, ways to play, tags, Star, Open) moved behind a small **i**, top left of each picture, same round chip as the star, 44 px, on Continue tiles too. Back from a game returns to the same card at the same height with the same search and category, even when Continue got a new row meanwhile (`history.state.at`, `comeBack()`). Checks in `tests/page.test.mjs`, seen failing on the old page. **Tim's calls, not yet asked:** the i itself and its corner.
 
 **2026-12-30 (night): Venture Lab is now called Lost Cities** (Tim: "Also, could you rename venture to lost cities?"): card, README and its two pictures. The address `/venture-lab/` and file names stay; searching "venture" still finds it (`data-k`).
 
@@ -47,7 +49,7 @@ None.
 ## Open for Tim (told to him 2026-11-30)
 - Favorites choices he didn't specify: an outline star that fills gold; the section is called "Favorites"; a starred game leaves its category (it is not shown twice); order = the order starred; saved on that device only (his phone and laptop keep separate lists; syncing would need accounts).
 
-- Redesign choices he didn't specify (2026-12-18, listed to the manager): tap a card opens details first (Open is a second tap; Continue tiles open in one); a starred game now stays in its section too (it no longer leaves it); Continue = 2 last played then starred; chips filter instead of jumping, no "All" chip; emoji only in the pop-up; icon set (chip, globe, phone, table) and which games get which; card names under the picture; 16:9 crop; Me = 4 totals + table + games-per-week chart; streak shown as W3 / L2; trend arrow at ≥90 % sure; on phone, Challenge sits under the game name.
+- Redesign choices he didn't specify (2026-12-18, listed to the manager): (changed 2026-12-31 on his word: a tap now opens the game); a starred game now stays in its section too (it no longer leaves it); Continue = 2 last played then starred; chips filter instead of jumping, no "All" chip; emoji only in the pop-up; icon set (chip, globe, phone, table) and which games get which; card names under the picture; 16:9 crop; Me = 4 totals + table + games-per-week chart; streak shown as W3 / L2; trend arrow at ≥90 % sure; on phone, Challenge sits under the game name.
 
 ## Standing instructions
 - None recorded from Tim specific to this repo. Global rules in `~/.claude/CLAUDE.md` apply.

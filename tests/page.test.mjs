@@ -55,9 +55,38 @@ for (const [view, opts] of [['phone', { ...pw.devices['iPhone 15'], viewport: { 
     await q.close(); await p.evaluate(d => { for (const k in d) localStorage[k] = d[k]; }, seed); console.log('      games:', n); return n >= 6; });
   await step(phone ? '2 cards across on a phone' : '6 cards across on a laptop', () => p.evaluate(ph => { const xs = new Set([...document.querySelectorAll('#cards + .grid .card')].map(x => Math.round(x.getBoundingClientRect().left))); return ph ? xs.size === 2 : xs.size === 6; }, phone));
 
-  await step('tap a card: its details open (description, icons with words, tags, Open link)', async () => {
+  // 2026-12-31, Tim: "if you click a game, it brings you straight to the game, you don't have to click 'open' for a second time"
+  const MORE = g => `main .grid .cell:has(a[href$="/${g}/"]) .more`;
+  const fresh = async () => { const q = await c.newPage(); q.setDefaultTimeout(20000); await c.route('**/timothyhadfield.github.io/*/', r => r.fulfill({ contentType: 'text/html', body: 'game' })); await q.goto(url); await q.waitForTimeout(300); return q; };
+  const at = (q, g) => q.evaluate(g => document.querySelector(`main .grid .card[href$="/${g}/"]`).getBoundingClientRect().top, g);
+  await step('one tap on a card opens the game, and Back returns to the same spot', async () => {
+    const q = await fresh(); await q.evaluate(() => document.querySelector('main .grid .card[href$="/clue/"]').scrollIntoView({ block: 'center' })); await q.waitForTimeout(200);
+    const y = await at(q, 'clue'); await tap(q, 'main .grid .card[href$="/clue/"]'); await q.waitForURL('**/clue/', { timeout: 3000 });
+    await q.goBack(); await q.waitForTimeout(600); const y2 = await at(q, 'clue'); console.log('      card at', y, 'then', y2);
+    const ok = q.url() === url && Math.abs(y - y2) < 3 && !(await q.evaluate(() => document.getElementById('info').open)); await q.close(); return ok; });
+  await step('same spot too when Continue gets a new row while you play', async () => {
+    const q = await fresh(); await q.evaluate(() => { localStorage.clear(); }); await q.reload(); await q.waitForTimeout(300);
+    await q.evaluate(() => document.querySelector('main .grid .card[href$="/clue/"]').scrollIntoView({ block: 'center' })); await q.waitForTimeout(200);
+    const y = await at(q, 'clue'); await tap(q, 'main .grid .card[href$="/clue/"]'); await q.waitForURL('**/clue/', { timeout: 3000 });
+    const o = await c.newPage(); await o.goto(url); await o.evaluate(d => { for (const k in d) localStorage[k] = d[k]; }, seed); await o.close();
+    await q.goBack(); await q.waitForTimeout(600); const y2 = await at(q, 'clue'); console.log('      card at', y, 'then', y2);
+    const ok = Math.abs(y - y2) < 3 && await q.isVisible('#cont-grid .tile'); await q.close(); return ok; });
+  await step('a searched game opens in one tap, and Back keeps the search', async () => {
+    const q = await fresh(); await q.fill('#search', 'poker'); await tap(q, 'main .grid .card[href$="/texas-holdem/"]'); await q.waitForURL('**/texas-holdem/', { timeout: 3000 });
+    await q.goBack(); await q.waitForTimeout(600); const ok = await q.inputValue('#search') === 'poker' && await q.locator('main .grid .card:visible').count() < 5; await q.close(); return ok; });
+  await step('a Continue tile opens its game in one tap', async () => {
+    const q = await fresh(); await tap(q, '#cont-grid .tile[href$="/cribbage/"]'); await q.waitForURL('**/cribbage/', { timeout: 3000 }); await q.close(); return true; });
+  if (!phone) await step('Ctrl+click opens a new tab and leaves the Hub alone', async () => {
+    const q = await fresh(); const [n] = await Promise.all([c.waitForEvent('page', { timeout: 5000 }), q.click('main .grid .card[href$="/risk/"]', { modifiers: ['ControlOrMeta'] })]);
+    const ok = q.url() === url && !(await q.evaluate(() => document.getElementById('info').open)); await n.close(); await q.close(); return ok; });
+  await step('the i and the star are 44 px, apart, on every card and tile, and never over the name', () => p.evaluate(() => [...document.querySelectorAll('.cell')].every(x => {
+    const [m, f] = ['.more', '.fav'].map(s => x.querySelector(s).getBoundingClientRect()), pic = x.querySelector('.pic').getBoundingClientRect();
+    return m.width >= 44 && m.height >= 44 && f.left - m.right >= 40 && m.bottom <= pic.bottom; })));
+  await step('the i on a Continue tile opens its details', async () => { const q = await fresh(); await tap(q, '#cont-grid .cell:has(a[href$="/risk/"]) .more'); await q.waitForTimeout(300); const ok = q.url() === url && /Risk/.test(await q.textContent('#in-name')) && await q.evaluate(() => document.getElementById('info').open); await q.close(); return ok; });
+
+  await step('tap the i on a card: its details open (description, icons with words, tags, Open link)', async () => {
     await p.evaluate(() => scrollTo(0, 0));
-    await tap(p, 'main .grid .card[href$="/dominion/"]'); await p.waitForTimeout(300);
+    await tap(p, MORE('dominion')); await p.waitForTimeout(300);
     const d = await p.evaluate(() => ({ open: document.getElementById('info').open, name: document.getElementById('in-name').textContent, text: document.getElementById('in-text').textContent, feats: document.getElementById('in-feats').textContent, tags: document.getElementById('in-tags').textContent, go: document.getElementById('in-go').getAttribute('href'), url: location.href }));
     return d.open && /Dominion/.test(d.name) && /Dominion base game/.test(d.text) && /vs computer/.test(d.feats) && /Online/.test(d.feats) && /Card game/.test(d.tags) && d.go === 'https://timothyhadfield.github.io/dominion/' && !/dominion/.test(d.url);
   });
@@ -72,18 +101,18 @@ for (const [view, opts] of [['phone', { ...pw.devices['iPhone 15'], viewport: { 
   const isOpen = q => q.evaluate(() => document.getElementById('info').open);
   await step('Back closes the details and stays here, at the same spot', async () => {
     const q = await c.newPage(); q.setDefaultTimeout(20000); await q.goto(url); await q.waitForTimeout(300);
-    await tap(q, 'main .grid .card[href$="/risk/"]'); await q.waitForTimeout(300); const was = await isOpen(q), y = await q.evaluate(() => scrollY); // the tap itself scrolls to the card
+    await tap(q, MORE('risk')); await q.waitForTimeout(300); const was = await isOpen(q), y = await q.evaluate(() => scrollY); // the tap itself scrolls to the card
     await q.goBack().catch(() => null); await q.waitForTimeout(400);
     const ok = was && q.url() === url && !(await isOpen(q)) && await q.evaluate(y => Math.abs(scrollY - y) < 3, y);
     await q.close(); return ok; });
   await step('closed with the button: the next Back leaves (no dead press)', async () => {
     const q = await c.newPage(); q.setDefaultTimeout(20000); await q.goto(url + 'icon.svg'); await q.goto(url); await q.waitForTimeout(300);
-    for (const how of ['#in-x', 'Escape']) { await tap(q, 'main .grid .card[href$="/dominion/"]'); await q.waitForTimeout(300); if (how === 'Escape') await q.keyboard.press(how); else await tap(q, how); await q.waitForTimeout(300); if (await isOpen(q)) return false; }
+    for (const how of ['#in-x', 'Escape']) { await tap(q, MORE('dominion')); await q.waitForTimeout(300); if (how === 'Escape') await q.keyboard.press(how); else await tap(q, how); await q.waitForTimeout(300); if (await isOpen(q)) return false; }
     await q.goBack().catch(() => null); await q.waitForTimeout(400);
     const ok = q.url() === url + 'icon.svg'; await q.close(); return ok; });
   await step('Open, then Back from the game: the details are there again, and Back closes them', async () => {
     const q = await c.newPage(); q.setDefaultTimeout(20000); await q.route('**/risk/', r => r.fulfill({ contentType: 'text/html', body: 'game' }));
-    await q.goto(url); await q.waitForTimeout(300); await tap(q, 'main .grid .card[href$="/risk/"]'); await q.waitForTimeout(300); await tap(q, '#in-go'); await q.waitForURL('**/risk/');
+    await q.goto(url); await q.waitForTimeout(300); await tap(q, MORE('risk')); await q.waitForTimeout(300); await tap(q, '#in-go'); await q.waitForURL('**/risk/');
     await q.goBack().catch(() => null); await q.waitForTimeout(600); const again = q.url() === url && await isOpen(q) && /Risk/.test(await q.textContent('#in-name'));
     await q.goBack().catch(() => null); await q.waitForTimeout(400); const ok = again && q.url() === url && !(await isOpen(q)); await q.close(); return ok; });
 

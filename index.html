@@ -200,8 +200,8 @@
   .feats { display: block; padding: 1px 10px 9px; color: var(--muted); font-size: 13px; line-height: 1.4; white-space: nowrap; }
   .tile small { display: block; padding: 2px 10px 10px; color: var(--muted); font-size: 14px; }
 
-  /* the star: top right of the picture */
-  .fav {
+  /* the star: top right of the picture; the little i (details): top left */
+  .fav, .more {
     position: absolute;
     top: 2px;
     right: 2px;
@@ -216,15 +216,16 @@
     cursor: pointer;
     transition: transform .16s ease;
   }
-  .fav span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(15,17,23,.72); }
-  .fav:hover span { background: rgba(15,17,23,.9); }
-  .fav:focus-visible { outline: none; }
-  .fav:focus-visible span { box-shadow: var(--ring); }
+  .more { right: auto; left: 2px; }
+  .fav span, .more span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(15,17,23,.72); }
+  .fav:hover span, .more:hover span { background: rgba(15,17,23,.9); }
+  .fav:focus-visible, .more:focus-visible { outline: none; }
+  .fav:focus-visible span, .more:focus-visible span { box-shadow: var(--ring); }
   .fav[aria-pressed="true"] { color: var(--accent-warm); }
   .fav[aria-pressed="true"] path { fill: currentColor; }
-  .cell > a:hover + .fav, .cell > a:focus-visible + .fav { transform: translateY(-3px); }
+  .cell > a:hover ~ button, .cell > a:focus-visible ~ button { transform: translateY(-3px); }
 
-  /* ---------- details pop-up (tap a card) ---------- */
+  /* ---------- details pop-up (the i on a card) ---------- */
 
   dialog {
     color: var(--text);
@@ -409,9 +410,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .card, .tile, .fav { transition: none; }
+    .card, .tile, .fav, .more { transition: none; }
     .card:hover, .tile:hover, .card:active, .tile:active { transform: none; }
-    .cell > a:hover + .fav, .cell > a:focus-visible + .fav { transform: none; }
+    .cell > a:hover ~ button, .cell > a:focus-visible ~ button { transform: none; }
   }
 </style>
 </head>
@@ -1195,7 +1196,8 @@
 <script>
   // The hub (redesign 2026-12-18; Tim: "make the layout of the board and card games menu and whatnot a lot better
   // ... no pictures or anything like that ... more account-based so have like game data and whatnot in the menu").
-  //  - Cover cards (2026-12-21, one drawing per game in img/covers): tap one for its description, what it can do, and Open.
+  //  - Cover cards (2026-12-21, one drawing per game in img/covers): tap one to play it (2026-12-31, Tim: "if you click a
+  //    game, it brings you straight to the game, you don't have to click 'open' for a second time"). The i on it opens its details.
   //  - Continue: the games last played on this device, then the starred ones.
   //  - Two tabs, Games and Me (#me). Me holds My stats (Tim, 2026-12-14: "I want to start being able to record
   //    data accross games"), read from the games' shared stats kit (profile.js, unchanged) on this same address.
@@ -1212,6 +1214,7 @@
     var WORD = { cpu: 'Computer', net: 'Online', phone: 'One phone', table: 'Table' }; // short, for the line on the card
     var icon = function (k, s) { return '<svg width="' + s + '" height="' + s + '" aria-hidden="true"><use href="#i-' + k + '"/></svg>'; };
     var STAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+    var INFO = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5"/></g><circle cx="12" cy="8" r="1.15" fill="currentColor"/></svg>';
     var raw = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 
     // ---------- favorites ----------
@@ -1227,6 +1230,7 @@
     }
 
     // ---------- one cell per card: the card, its star, its words ----------
+    var info = $('info'), shown = null; // the details pop-up
     var byId = {};
     var cells = [].slice.call(document.querySelectorAll('main .grid .card')).map(function (card) {
       var el = document.createElement('div');
@@ -1238,6 +1242,12 @@
       btn.className = 'fav';
       btn.innerHTML = '<span>' + STAR + '</span>';
       el.appendChild(btn);
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'more';
+      more.innerHTML = '<span>' + INFO + '</span>';
+      more.title = 'Details';
+      el.appendChild(more);
       var f = (card.dataset.f || '').split(' ').filter(function (k) { return FEAT[k]; });
       var h = card.querySelector('h2');
       if (f.length) {
@@ -1257,17 +1267,14 @@
       c.text += ' ' + c.name.toLowerCase().replace(/[^a-z0-9]+/g, ''); // "holdem" finds Hold'em
       byId[c.id] = c;
       btn.addEventListener('click', function () { toggle(c); });
-      card.addEventListener('click', function (e) {
-        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !info.showModal) return; // new tab etc.: just the link
-        e.preventDefault();
-        openInfo(c);
-      });
+      more.setAttribute('aria-label', 'Details: ' + c.name);
+      more.hidden = !info.showModal;
+      more.addEventListener('click', function () { openInfo(c); });
       return c;
     });
 
     // ---------- details pop-up ----------
     // It has its own history entry, state {info: <the card's link>}, so the phone's Back closes it and stays here.
-    var info = $('info'), shown = null;
     function openInfo(c) {
       history.pushState({ info: c.id }, '');
       showInfo(c);
@@ -1338,13 +1345,14 @@
       $('cont-grid').innerHTML = tiles.map(function (t, i) {
         var pic = t.c.card.querySelector('.pic').outerHTML;
         return '<div class="cell"><a class="tile" href="' + esc(t.c.id) + '">' + pic + '<b>' + esc(t.c.name) + '</b><small>' + t.sub + '</small></a>' +
-          '<button type="button" class="fav" data-i="' + i + '"><span>' + STAR + '</span></button></div>';
+          '<button type="button" class="fav" data-i="' + i + '"><span>' + STAR + '</span></button>' +
+          (info.showModal ? '<button type="button" class="more" data-i="' + i + '" title="Details" aria-label="Details: ' + esc(t.c.name) + '"><span>' + INFO + '</span></button>' : '') + '</div>';
       }).join('');
       [].forEach.call($('cont-grid').querySelectorAll('.fav'), function (b) { setStar(b, tiles[b.dataset.i].c); });
     }
     $('cont-grid').addEventListener('click', function (e) {
-      var b = e.target.closest('.fav');
-      if (b) toggle(tiles[b.dataset.i].c);
+      var b = e.target.closest('.fav, .more');
+      if (b) (b.matches('.fav') ? toggle : openInfo)(tiles[b.dataset.i].c);
     });
 
     // ---------- search + category chips ----------
@@ -1742,12 +1750,34 @@
 
     function refresh() { favs = read(); placeStars(); if (view === 'me') drawMe(); }
     window.addEventListener('storage', refresh);
-    window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); }); // back from a game
+    // ---------- Back from a game: the same place on this page ----------
+    // Noted on this page's history entry when a game is opened: the search, the category, and where the tapped card
+    // was on screen (not just the scroll: Continue can get a new row while you play).
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a.card, a.tile, #in-go');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // a new tab: this page stays
+      history.replaceState(Object.assign({}, history.state, { at: { q: box.value, cat: cat, y: window.scrollY, id: a.matches('.card') ? a.getAttribute('href') : '', top: a.parentNode.getBoundingClientRect().top } }), '');
+    });
+    function comeBack() {
+      var s = Object.assign({}, history.state), at = s.at;
+      if (!at) return;
+      delete s.at;
+      history.replaceState(s.info ? s : null, ''); // used once: a later reload doesn't jump
+      box.value = at.q; cat = at.cat;
+      filter();
+      var c = byId[at.id];
+      window.scrollTo(0, c ? window.scrollY + c.el.getBoundingClientRect().top - at.top : at.y);
+    }
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) { refresh(); comeBack(); }
+      else setTimeout(function () { history.scrollRestoration = 'auto'; }, 0);
+    });
     if (!P || !P._) { $('tab-me').hidden = true; } // the stats kit didn't load: no Me
     if (!C) { $('tab-friends').hidden = true; } // no cloud in the kit: no Friends
     else if ((raw('pfcloud') || {}).on || /[?&]emu=/.test(location.search)) boot(); // signed in before: back up + friends on this visit
     placeStars();
     show();
+    if (history.state && history.state.at) { history.scrollRestoration = 'manual'; comeBack(); }
     infoSync();
   })();
 </script>

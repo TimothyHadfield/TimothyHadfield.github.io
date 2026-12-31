@@ -14,14 +14,17 @@ Local checkout: `OneDrive\Desktop\my-website\Code Projects\Board and Card Games\
   category; each card has `<img class="pic">` = its cover, `data-f` = what it can do, shown as one line of
   short words under the name (`WORD`) and as icons + words in the pop-up (`FEAT`) (`cpu` vs computer, `net` online, `phone` one phone, `table` real-table
   helper; Tim's call, set from each card's own text), and its description + tags, which show only in
-  the details pop-up (`#info`) a tap opens. The script wraps each card in a `.cell` with a star.
+  the details pop-up (`#info`). **A tap on a card opens the game** (a plain link, 2026-12-31); the small **i**
+  (`.more`, top left of the picture, on Continue tiles too) opens the details. Opening a game notes the search,
+  category and the card's place in `history.state.at`, and `comeBack()` restores them on Back.
+  The script wraps each card in a `.cell` with a star and the i.
   **Continue** (`#continue`) = the 2 games last played on this device, then the starred ones; a
   starred game also stays in its own section. Favorites: localStorage `hub:favorites:v1` = array of
   card links. Category chips filter (tap again for all).
 - `img/covers/<repo>.svg` (2026-12-21): the cover on every card, Continue tile included. 480×300 viewBox, ≤ 6 KB,
   hand-drawn flat shapes: one background colour for that game (different from its neighbours), the pale circle,
   one big object about 70% high, a blurred copy as its shadow. No text, no logos. Cards crop it to 16:9 (15 px off the
-  top and bottom) and the star sits top right (keep x > 365, y < 125 empty).
+  top and bottom); the star sits top right (keep x > 365, y < 125 empty) and the i top left (x < 115, y < 125).
 - `img/games/<repo>.jpg`: 480×300 screenshot (≤ 40 KB) shown only in the details pop-up, made from
   `docs/screenshots/games/` with PIL. A card without one has `data-noshot` on its `<img>`: its pop-up shows the cover.
 - `profile.js`: byte copy of the shared stats kit (`../_profile/profile.js`; never edit it here, re-copy
