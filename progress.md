@@ -1,7 +1,9 @@
 # Game hub: progress
 
 ## START HERE
-Read `CLAUDE.md`, then this file. Last updated 2026-12-31.
+Read `CLAUDE.md`, then this file. Last updated 2027-01-01.
+
+**2027-01-01: profile kit 2.5.2** (`profile.js`, `?v=2.5.2`), file swapped only; nothing on the page changed.
 
 **2026-12-31: one tap opens the game.** Tim: "if you click a game, it brings you straight to the game, you don't have to click "open" for a second time." Cards are plain links again (middle-click and long-press work). The details (description, ways to play, tags, Star, Open) moved behind a small **i**, top left of each picture, same round chip as the star, 44 px, on Continue tiles too. Back from a game returns to the same card at the same height with the same search and category, even when Continue got a new row meanwhile (`history.state.at`, `comeBack()`). Checks in `tests/page.test.mjs`, seen failing on the old page. Verified 2026-12-31 on a GitHub Windows runner (laptop out of memory): the whole page test passed twice at phone and laptop width. "Me tab ... Back returns to Games" failed once on the overloaded laptop (fixed 300 ms waits); it passed in all four runner runs, new page and old, so it is taken as timing, not a bug. The manager chose to keep the i; Tim hasn't commented on it. NOT verified: a real iPhone (long-press, the feel of the i).
 
